@@ -115,4 +115,4 @@ For anything else, see [Troubleshoot an install](../../how-to/troubleshoot-insta
 integration's own [README](https://github.com/open-meridian/finos-workspace/tree/open-meridian#running-it-with-open-meridian).
 
 FINOS Workspace is licensed under Apache-2.0. This integration is not affiliated with or endorsed
-by FINOS or the Linux Foundation.
+by FINOS or the Linux Foundation. It is not affiliated with or endorsed by the European Central Bank.

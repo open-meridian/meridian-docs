@@ -196,7 +196,7 @@ SETUPS = [
      "reading the ECB's reference rates: each step the agent's or the person's, with its check"),
     ("getting-started/set-up-with-an-agent/dockview.md", "Set up the Dockview integration",
      "a development deployment on this machine with a read-only desk of Dockview panels as a plugin, "
-     "reading the ECB's and TrueFX's data: each step the agent's or the person's, with its check"),
+     "reading the ECB's reference rates and plugin-truefx's sample data: each step the agent's or the person's, with its check"),
 ]
 
 # How llms.txt says which roles hold an operation.

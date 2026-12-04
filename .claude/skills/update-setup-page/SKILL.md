@@ -80,7 +80,7 @@ under **Set up with an agent**, to the table in that section's `index.md`, and t
 ## 4. Keep to the docs' rules
 
 - The current release only: no history of earlier versions.
-- What is built only: nothing planned, no readiness claims.
+- What is built only: nothing planned.
 - Plain words. No internal names, ticket or decision numbers, and no name of a kind of user, such
   as a trader or an analyst, for a page or a plugin.
 - Upstream names only as the library's own, with the page's closing line saying the integration
@@ -108,5 +108,4 @@ The body says:
 - how each command was checked: by `--help` and the docs, or by running the page on a fresh
   development deployment.
 
-Give the pull request's link back to whoever is releasing the fork: the fork's release is approved
-only with it.
+Give the pull request's link back to whoever is releasing the fork.

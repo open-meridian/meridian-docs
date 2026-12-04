@@ -5,7 +5,7 @@ This page stands up, on your own machine, a development deployment of Open Merid
 one of its plugins, the desk: a blotter of orders, placements and fills, positions, a watchlist, a
 price chart and an instrument picker, in panels you dock, tab and float. It is read-only and places
 no order. The data is your deployment's own: reference rates from the European Central Bank, and
-TrueFX's sample data for the chart's bars.
+plugin-truefx's sample data, which is made up, for the chart's bars.
 
 Give a coding agent this page's address. It runs the steps marked **Agent** and hands you each step
 marked **You**.
@@ -40,7 +40,7 @@ meridian plugin launch truefx 0.7.1 --instance truefx --yes
 
 **Check:** `meridian plugin list` lists `truefx  truefx 0.7.1  launched`.
 
-## 9. Switch on TrueFX's sample data
+## 9. Switch on plugin-truefx's sample data
 
 **Agent.** On a development deployment, plugin-truefx offers sample data: a made-up feed and the
 history files it carries, in place of TrueFX, so the chart has bars at once. Read the settings with
@@ -153,5 +153,7 @@ Each panel that cannot read says why rather than showing an empty table:
 For anything else, see [Troubleshoot an install](../../how-to/troubleshoot-install.md), and the
 integration's own [README](https://github.com/open-meridian/dockview/tree/open-meridian#run-it-against-your-deployment).
 
-Dockview is licensed under MIT, and OpenAlgo Charts, which draws the chart, under Apache-2.0. This
-integration is not affiliated with or endorsed by Dockview's authors, or by OpenAlgo's.
+Dockview is licensed under MIT, and OpenAlgo Charts, which draws the chart, under Apache-2.0. TrueFX is
+a trademark of Integral Development Corp. This integration is not affiliated with or endorsed by
+Dockview's authors, OpenAlgo, TrueFX or Integral. It is not affiliated with or endorsed by the European
+Central Bank.
