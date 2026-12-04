@@ -188,6 +188,17 @@ GUIDES = [
      "build from a signed tag and its checks, what a deployment verifies, updates, pulls and counts"),
 ]
 
+# The pages llms.txt sends an agent to for standing up an integration: each
+# complete by itself, its steps the agent's or the person's.
+SETUPS = [
+    ("getting-started/set-up-with-an-agent/finos-workspace.md", "Set up the FINOS Workspace integration",
+     "a development deployment on this machine with FINOS Workspace's dashboards as a plugin, "
+     "reading the ECB's reference rates: each step the agent's or the person's, with its check"),
+    ("getting-started/set-up-with-an-agent/dockview.md", "Set up the Dockview integration",
+     "a development deployment on this machine with a read-only desk of Dockview panels as a plugin, "
+     "reading the ECB's and TrueFX's data: each step the agent's or the person's, with its check"),
+]
+
 # How llms.txt says which roles hold an operation.
 BY = {"publishes": "published by", "reads": "read by", "hears": "heard by"}
 
@@ -547,6 +558,7 @@ def index_entries(roles: dict, vendored: dict, site_url: str, directory_urls: bo
         for page, anchor, shown in [every_plugin_target(call)]
     ]
     sections["Building a plugin"] = [(title, at(page), description) for page, title, description in GUIDES]
+    sections["Setting up an integration"] = [(title, at(page), description) for page, title, description in SETUPS]
     return sections
 
 
@@ -883,7 +895,7 @@ def check_index(text: str, site_dir: Path, site_url: str, roles: dict,
     for call in roles["every_plugin"]:
         p, anchor, shown = every_plugin_target(call)
         must_link(url(base, p, anchor, directory_urls=directory_urls), f"{call['name']}, which every plugin makes")
-    for p, title, _ in GUIDES:
+    for p, title, _ in GUIDES + SETUPS:
         must_link(url(base, p, directory_urls=directory_urls), title)
     vendored = vendored or {"contract": 0}
     fields = fields or {"stores": [], "entries": []}
