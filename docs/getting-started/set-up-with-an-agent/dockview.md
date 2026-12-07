@@ -21,24 +21,24 @@ and each pair's day as a bar. It needs no key and no account. Leave its one secr
 TrueFX username, empty.
 
 ```bash
-[ -d plugin-truefx ] || git clone --quiet --depth 1 --branch v0.7.1 https://github.com/open-meridian/plugin-truefx.git
+[ -d plugin-truefx ] || git clone --quiet --depth 1 --branch v0.8.0 https://github.com/open-meridian/plugin-truefx.git
 meridian plugin list
 ```
 
-Unless `Versions:` lists `truefx 0.7.1`, upload it:
+Unless `Versions:` lists `truefx 0.8.0`, upload it:
 
 ```bash
 meridian plugin upload --dir plugin-truefx
 ```
 
-Unless `Launches:` lists `truefx  truefx 0.7.1  launched`, tell the person it asks for one role,
+Unless `Launches:` lists `truefx  truefx 0.8.0  launched`, tell the person it asks for one role,
 `data`, which records a vendor's data in the deployment, and wait for their yes. Then:
 
 ```bash
-meridian plugin launch truefx 0.7.1 --instance truefx --yes
+meridian plugin launch truefx 0.8.0 --instance truefx --yes
 ```
 
-**Check:** `meridian plugin list` lists `truefx  truefx 0.7.1  launched`.
+**Check:** `meridian plugin list` lists `truefx  truefx 0.8.0  launched`.
 
 ## 9. Switch on plugin-truefx's sample data
 
@@ -60,7 +60,7 @@ and a note saying why. With no MCP connection, the person does it: **Manage** on
 sed -n 's/^version = "\(.*\)"/\1/p' dockview/open-meridian/plugin/pyproject.toml
 ```
 
-**Check:** it prints `0.1.2`.
+**Check:** it prints `0.3.0`.
 
 ## 11. Build its front end
 
@@ -82,21 +82,21 @@ dockview/open-meridian/ci/frontend.sh
 meridian plugin list
 ```
 
-Unless `Versions:` lists `desk 0.1.2`, upload it:
+Unless `Versions:` lists `desk 0.3.0`, upload it:
 
 ```bash
 meridian plugin upload --dir dockview/open-meridian/plugin
 ```
 
-Unless `Launches:` lists `desk  desk 0.1.2  launched`, tell the person it asks for one role,
+Unless `Launches:` lists `desk  desk 0.3.0  launched`, tell the person it asks for one role,
 `reporting`, which reads the book, the lake and the master and records nothing. Wait for their yes,
 then:
 
 ```bash
-meridian plugin launch desk 0.1.2 --instance desk --yes
+meridian plugin launch desk 0.3.0 --instance desk --yes
 ```
 
-**Check:** `meridian plugin list` lists `desk  desk 0.1.2  launched`.
+**Check:** `meridian plugin list` lists `desk  desk 0.3.0  launched`.
 
 ## 13. License the datasets and give yourself access
 

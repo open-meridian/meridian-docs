@@ -11,8 +11,8 @@ and holds it to the suite. How a person then uses it is
 --8<-- "requirements.md"
 
 `meridian plugin new
---role data` writes this template on the role's common part, on SDK 0.35.0,
-for a runtime on chart 0.1.408 or later. It, and a plugin made by an older CLI, moves to 0.37.1 with
+--role data` writes this template on the role's common part, on SDK 0.38.0.
+It, and a plugin made by an older CLI, moves to 0.38.1 with
 [`meridian plugin migrate`](../api/cli.md#plugin-migrate), then maps any new
 cases as [below](#hold-it-to-the-suite).
 
@@ -23,7 +23,7 @@ meridian plugin new my-prices --role data
 cd my-prices
 ```
 
-It writes a whole plugin holding `data`, pinned to `open-meridian==0.35.0`,
+It writes a whole plugin holding `data`, pinned to `open-meridian==0.38.0`,
 that puts a stand-in vendor's daily closes and bars into the lake:
 
 | File | What it is |
@@ -42,7 +42,7 @@ conversion, and the Datasets page fills its rows from what it kept
 `.event_contracts` do a venue's whole work for a venue listing pairs or
 binary event contracts, with their pages and the checks a plugin runs
 (`meridian.roles.data.testing`); a venue of event contracts also reports
-how it groups them by event (see [Event groups](../concepts/event-groups.md)). A plugin made by an older CLI moves to the latest SDK, 0.37.1, with
+how it groups them by event (see [Event groups](../concepts/event-groups.md)). A plugin made by an older CLI moves to the latest SDK, 0.38.1, with
 `meridian plugin migrate`; see
 [Each role's common logic](../api/python-sdk.md#each-roles-common-logic).
 

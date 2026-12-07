@@ -10,7 +10,7 @@ closes.
 
 Start from
 `meridian plugin new my-closes --role data`, then `meridian plugin migrate`
-to move it to 0.37.1.
+to move it to 0.38.1.
 
 ## 1. One class per role
 

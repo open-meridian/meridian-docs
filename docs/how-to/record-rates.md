@@ -11,8 +11,8 @@ adds what is different for rates.
 --8<-- "requirements.md"
 
 That chart reads a
-dataset's terms and pricing. `meridian plugin new` on CLI 0.1.61 writes a
-plugin on SDK 0.35.0, which `meridian plugin migrate` moves to 0.37.1.
+dataset's terms and pricing. `meridian plugin new` on CLI 0.1.65 writes a
+plugin on SDK 0.38.0, which `meridian plugin migrate` moves to 0.38.1.
 
 ## Declare the dataset
 
