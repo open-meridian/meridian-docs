@@ -25,14 +25,15 @@ Each release of the SDK, the interface version it declares, the runtime it needs
     book's list results carry `watermark` (was `as_of`); a leg's fill names
     its package's by `package_venue_execution_id`. Removed: a holdings
     statement's flat figures, `currency_assumed`, `also_counted_in_cash` and
-    `venue_account_type`. A fill is keyed by its finality level. Base image
+    `venue_account_type`. `helpers.packages.report_fill` and the connectivity
+    `Trader` key a fill by its finality level. Base image
     `ghcr.io/open-meridian/plugin-python:0.38.0`; chart 0.1.812; CLI
     0.1.65's `plugin new` writes it. See [0.37.2 to 0.38.0](python-sdk.md#0372-to-0380).
 
 !!! note "0.37.2: a fix"
     open-meridian 0.37.2 writes each file it keeps for a plugin whole, so a
-    crash or a lost node leaves the old file or the new one, and makes it
-    0o600. Nothing a plugin calls changed: `meridian plugin migrate` moves
+    crash or a lost node leaves the old file or the new one, readable and
+    writable by its owner only. Nothing a plugin calls changed: `meridian plugin migrate` moves
     only the pins. Base image `ghcr.io/open-meridian/plugin-python:0.37.2`;
     chart 0.1.632; CLI 0.1.63's `plugin new` writes it.
 

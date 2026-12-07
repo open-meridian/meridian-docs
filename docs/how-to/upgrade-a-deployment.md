@@ -39,7 +39,7 @@ changes on the way, release by release, is in the
 
 !!! note "Upgrading to chart 0.1.812"
     Chart releases are numbered by the CI run that tested them, so the
-    numbers jump; 0.1.812 is the current one. Upgrading to it keeps the
+    numbers jump; these pages describe 0.1.812. Upgrading to it keeps the
     counts a deployment runs: `resilience.profile` stays as it was, and TLS
     inside the cluster and the WAL archive stay off until you turn them on
     (below, and

@@ -44,7 +44,7 @@ new or changed in the last two releases with one line ("Added in SDK
 with the CLI's `plugin migrate` step table. An upgrade fact a page drops
 goes there first.
 
-Today they describe interface version v31, released in chart 0.1.812 (core
+Today they describe interface version v31, which chart 0.1.812 runs (core
 3b050e4f): renamed events, reads and fields (`OrderChangedEvent`,
 `list_accounts`, `watermark`) and the deprecated request fields removed.
 CLI 0.1.65 (`meridian stop` and `start`, `status --wide`, global `-q` and

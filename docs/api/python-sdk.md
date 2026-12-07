@@ -2376,7 +2376,7 @@ Move a plugin one release at a time or several at once: [`meridian plugin migrat
 
 | From | To | Contract | Runtime | `plugin new` writes it from | `plugin migrate` rewrites | Then by hand |
 |---|---|---|---|---|---|---|
-| 0.38.0 | 0.38.1 | 31 | chart 0.1.812 | none: CLI 0.1.65 writes 0.38.0 | nothing: only the pins move | nothing; where 0.38.0's step renamed a call to the plugin's own method named like a `Delivery` arm (`order_changed`), write the old name back |
+| 0.38.0 | 0.38.1 | 31 | chart 0.1.812 | none: CLI 0.1.65 writes 0.38.0 | nothing: only the pins move | in a plugin 0.38.0's step moved, a call to its own method renamed as an arm (`order_changed`), written back |
 | 0.37.2 | 0.38.0 | 31 | chart 0.1.812 | CLI 0.1.65 | the renamed events, rows, handlers, reads and fields; the removed fields dropped | see [0.37.2 to 0.38.0](#0372-to-0380) |
 | 0.37.1 | 0.37.2 | 30 | chart 0.1.632 | CLI 0.1.63 and 0.1.64 | nothing: only the pins move | nothing; by behaviour, each file the SDK keeps for a plugin is written whole |
 | 0.37.0 | 0.37.1 | 30 | chart 0.1.632 | CLI 0.1.62 | nothing: only the pins move | nothing; by behaviour, a raw record kept from two threads at once waits its turn |
@@ -2466,7 +2466,8 @@ Then, by hand where they apply:
 By behaviour, `helpers.packages.report_fill` and the connectivity `Trader`
 key a fill by its finality level, `fill:<level>:<venue execution ID>`,
 level 0 where none is stated. Report each fill at one level: reported again
-at another, it is booked again.
+at another, it is recorded as another execution, and counted again where
+both levels count as filled.
 
 ### 0.36.3 to 0.37.0 { #0363-to-0370 }
 
