@@ -4,7 +4,7 @@
 
 Nothing in a cloud install depends on it. A marketplace listing's form and the deployment's own wizard are the whole path there; `meridian` makes the same things convenient from a terminal. Where it drives `helm` or `kubectl`, it drives your own, and what it tells you to run next is a `meridian` command, never `helm` or `kubectl`: you never run them yourself.
 
-This page describes release 0.1.61 of the command line. `meridian --version` says which one you have. For installing it, see [Install a deployment](../getting-started/installation.md).
+This page describes release 0.1.65 of the command line. `meridian --version` says which one you have. For installing it, see [Install a deployment](../getting-started/installation.md).
 
 ## Synopsis
 
@@ -15,13 +15,15 @@ meridian down [--release <name>] [--delete-namespace]
 meridian upgrade-deployment [--release <name>] [--chart-version <v>] [-f <file>]... [--set <key>=<value>]... [options]
 meridian upgrade-deployment --enable-checksums [--release <name>] [--yes]
 meridian rollback-deployment [--release <name>] [--to-revision <n>] [--timeout <d>] [--yes]
+meridian stop [--release <name>] [--timeout <d>] [--yes]
+meridian start [--release <name>] [--timeout <d>]
 meridian backup [--release <name>] [--to <dir>] [--timeout <d>]
 meridian backup key [--to <file>]
 meridian restore <file> --identity <file> [options]
 meridian restore --to-time <time> [--release <name>] [--timeout <d>] [--yes]
 meridian restore --to-archive-end [--release <name>] [--timeout <d>] [--yes]
-meridian status [--release <name>] [--json]
-meridian status --profile [--json]
+meridian status [--release <name>] [--wide] [--json]
+meridian status --profile [--wide] [--json]
 meridian partition split <partition> --reason <why> [--json]
 meridian partition move <partition> --to-group <n> --reason <why> [--no-wait] [--timeout <d>] [--json]
 meridian account move <account> --to-partition <partition> --reason <why> [--json]
@@ -54,12 +56,15 @@ meridian plugin pack remove <pack> --note <why> [--yes] [--json]
 meridian plugin gc [--release <name>] [--timeout <d>] [--yes]
 meridian upgrade [--to <version>]
 meridian uninstall [--yes]
+meridian authority
+meridian authority trust
+meridian authority remove [--yes]
 meridian --version
 meridian --help
 meridian <command> --help
 ```
 
-`meridian <command> --help` prints that command's own lines and flags, and the global options; `meridian plugin <command> --help` does the same for a plugin command. A command it does not know prints the whole usage.
+`meridian --help` lists the commands by group. `meridian <command> --help` prints that command's own lines, its flags (the common ones apart, and the rarely needed under Advanced) and examples; `meridian plugin <command> --help` does the same for a plugin command. A command it does not know prints the whole usage.
 
 ## How arguments are read
 
@@ -79,7 +84,8 @@ These are read before any command runs.
 | `--platform` | `<url>` | `https://open-meridian.com` | The platform the deployment reports to. Used by `doctor` and `up`. `up` passes it to the chart only when you give it. `plugin release`, `plugin publish`, `plugin key` and `plugin download` sign in to it. |
 | `--image` | `<ref>` | `ghcr.io/open-meridian/meridian-runtime:latest` | The runtime image. Used by `doctor` and `up`. `up` passes it to the chart only when you give it. `plugin migrate` reads it as something else: the SDK image its steps run in (see [`meridian plugin migrate`](#plugin-migrate)). |
 | `-h`, `--help` | | | Print the usage text and exit 0. After a command, that command's own lines and flags. |
-| `-v` | | | Reserved: it prints a note and is otherwise ignored. |
+| `-q`, `--quiet` | | off | Drop the progress, which goes to stderr; results go to stdout either way. Not with `-v`. |
+| `-v`, `--verbose` | | off | Add the detail a command keeps back by default, such as the Helm command `up` runs. |
 
 ## Exit codes
 
@@ -160,12 +166,12 @@ Installs the deployment's Helm chart into the cluster, waits for the dashboard, 
 | Flag | Argument | Default | Meaning |
 |---|---|---|---|
 | `--id` | `<id>` | none (required) | This deployment's identifier, exactly as the platform shows it: `DEP-` then 26 characters from `0-9` and `A-Z` without `I`, `L`, `O` or `U`. Any other shape is refused before anything is installed. |
-| `--enrolment-code` | `<c>` | the value of `MERIDIAN_ENROLMENT_CODE` | The one-time code the deployment enrols its key with. Required, from one or the other. Prefer the variable: a flag is written to shell history. |
+| `--enrolment-code` | `<c>` | the value of `MERIDIAN_ENROLMENT_CODE` | The one-time code the deployment enrols its key with. Required, from one or the other. Deprecated: it warns; set the variable instead, since a flag is written to shell history. |
 | `--release` | `<name>` | `meridian` | The Helm release name. |
 | `--chart` | `<ref>` | `oci://ghcr.io/open-meridian/charts/meridian-runtime` | The chart to install. |
 | `--chart-version` | `<v>` | not passed to Helm | Which version of the chart. |
 | `-p`, `--params` | `<file>` | none | Answer the wizard from a file instead of a browser (see below). |
-| `--first-run-code` | `<c>` | the value of `MERIDIAN_FIRST_RUN_CODE` | The claim code that `--params` redeems. |
+| `--first-run-code` | `<c>` | the value of `MERIDIAN_FIRST_RUN_CODE` | The claim code that `--params` redeems. Deprecated: it warns; set the variable instead. |
 | `-f`, `--values` | `<file>` | none | Helm-style chart values, passed straight through. May be repeated. |
 | `--host` | `<name>` | `meridian.localhost` | The name the deployment is reached by through the cluster's ingress controller. A name under `.localhost` is plain HTTP on this machine. Any other name is reached over HTTPS, with its certificate Secrets named in a values file (`-f`). |
 | `--no-ingress` | | off | Reach the deployment through a port-forward that this command holds, as on a cluster with no ingress controller. |
@@ -175,7 +181,7 @@ Installs the deployment's Helm chart into the cluster, waits for the dashboard, 
 | `--no-doctor` | | off | Skip the `doctor` checks. |
 | `--archive` | `<path>` | asked | Where edge plugins' older records go: a directory on the cluster's node, such as a NAS export or a second disk mounted there, by its absolute path. It becomes the chart's `pluginArchive.path`. See [Where older records go](#where-older-records-go). |
 | `--no-archive` | | asked | No archive: records past their window stay in each plugin's storage. |
-| `--shared-storage-class` | `<class>` | none | The ReadWriteMany storage class the pods of a plugin running as shards or with a standby pod share its storage through on several nodes: the chart's `pluginStorage.shared.storageClassName`. A class the cluster does not have, or one a values file names too, is refused before anything is installed. Without one, a plugin that keeps storage runs as one pod on several nodes. Added in CLI 0.1.61. |
+| `--shared-storage-class` | `<class>` | none | The ReadWriteMany storage class the pods of a plugin running as shards or with a standby pod share its storage through on several nodes: the chart's `pluginStorage.shared.storageClassName`. A class the cluster does not have, or one a values file names too, is refused before anything is installed. Without one, a plugin that keeps storage runs as one pod on several nodes. Added in CLI 0.1.61. Deprecated: it warns; set `pluginStorage.shared.storageClassName` in a values file instead. |
 
 Plus the [global options](#global-options) `-n`, `--platform` and `--image`.
 
@@ -278,13 +284,15 @@ It works in four steps, and stops at the step that fails.
 
     It deletes the volumes the broker's JetStream servers left from an earlier time in the HA profile, where those servers no longer run, and waits up to a minute for them to go, so a move to `ha` starts JetStream afresh (added in CLI 0.1.61). It deletes no other volume. Where they cannot be listed or deleted and the upgrade gives the broker JetStream again, it stops: `Nothing else was changed.`
 
+    While launched plugins hold credentials, it refuses a client-side merge over the launched plugins' Secret where Helm last applied it server-side, naming the plugins to stop first. It refuses, with nothing changed, when it cannot read how Helm last applied the release or who manages that Secret. Added in CLI 0.1.63.
+
     The chart refuses, in its own words, `writerGroups` above `maxWriterGroups`, and a lower `writerGroups` where the store can only raise them: in the HA profile, and for the lake wherever its write-ahead stream runs.
 
     Where a probe cannot say what a partition holds, a lowering is refused and says it could not be read. A failed upgrade that raised writer groups says to fix the cause and run it again, never to roll back, which would lower them.
 
 2. **Show and ask.** It prints the release, the namespace, the version and image it is on, the version and image it moves to, and the `helm upgrade` it will run, then asks `Upgrade it?`. Anything but `y` or `yes` is no. With no terminal to ask at, it is refused unless you pass `--yes`.
 
-3. **Apply and wait.** It runs `helm upgrade <release> <chart> --version <v> --namespace <ns> --reset-then-reuse-values --timeout <d>`, with `--force-conflicts` under Helm 4 and each `-f` and `--set` given, never `--wait`. Then it waits, up to `--timeout`, for the new revision's migration Job to complete, every Deployment and StatefulSet of the release to roll out, and every one of their pods to run the image its template names. It prints each thing it is waiting for once, when it first sees it.
+3. **Apply and wait.** It runs `helm upgrade <release> <chart> --version <v> --namespace <ns> --reset-then-reuse-values --timeout <d>`, with `--force-conflicts` where Helm last applied the release server-side, and each `-f` and `--set` given, never `--wait`. Then it waits, up to `--timeout`, for the new revision's migration Job to complete, every Deployment and StatefulSet of the release to roll out, and every one of their pods to run the image its template names. It prints each thing it is waiting for once, when it first sees it.
 
 4. **Clean up and report.** It deletes the finished Jobs of this release from earlier revisions, found by the release's label, and, where the upgrade left the HA profile, the volumes the broker's JetStream servers left behind, without waiting for them; nothing else (the JetStream volumes added in CLI 0.1.61). One it cannot delete is named, the upgrade itself done, and the next `meridian upgrade-deployment` deletes it before `ha` is taken again. Old ReplicaSets are left to the chart's `revisionHistoryLimit`. It then prints the versions it moved between, each component's images and readiness, every container that restarted during the upgrade with the reason Kubernetes gives and the `meridian logs <component> --previous` that shows why, and what it cleaned up.
 
@@ -342,6 +350,8 @@ Returns the deployment to an earlier revision of its release, with your own clus
 
     A rollback that would lower a store's writer groups where they can only be raised (the lake in the HA profile or with its write-ahead stream on, the book in the HA profile) is refused with the chart's own words, naming the revision; where what that revision would run cannot be read, it is refused and says so. Added in CLI 0.1.61.
 
+    A rollback that would put back a launched plugin's old credential, or remove a live one, is refused, naming the plugins to stop first. Just before it rolls back it checks again: a release at a newer revision than its plan's, or a plugin launched meanwhile, is refused with nothing changed. Added in CLI 0.1.63.
+
 2. **Show and ask.** It prints the revision it rolls back from, with its state and chart, and the revision it returns to, with its chart, as a new revision. Where the newest is not `deployed`, it prints Helm's words for why. It says that the database stays as it is: what a newer revision's migration changed stays, and the older runtime may refuse a schema it does not know. Read `meridian logs migrate` first, and restore a backup taken before the upgrade if the data must go back too. Then it asks `Roll it back?`. Anything but `y` or `yes` is no. With no terminal to ask at, it is refused unless you pass `--yes`.
 3. **Roll back and wait.** It returns the release to that revision's chart, then waits, up to `--timeout`, as `upgrade-deployment` does: for that revision's migration, if it runs one, and for every component to run on its template. A migration that fails there means the older runtime cannot read the database as the newer one left it; it names the Job and `meridian logs migrate`.
 
@@ -357,6 +367,22 @@ For a release left `pending-…`, it says so before it asks: let any other Helm 
 
 **Exit codes:** `0` rolled back, and every component on its template; `1` a check stopped it (nothing was changed), it was not approved, Helm refused it, its migration failed, or the wait timed out; `2` asked wrongly, such as a word after the command, a `--to-revision` that is not a whole number, or a `--timeout` Helm would not read.
 
+## `meridian stop` { #meridian-stop }
+
+```text
+meridian stop [--release <name>] [-n <name>] [--timeout <d>] [--yes]
+```
+
+Stops the deployment's components, launched plugins among them, and the database, deleting nothing: the deployment's data, volumes and database are kept. A StatefulSet that holds no database (the broker's, the registry's) keeps running, and it says so. It records what runs before it stops anything, shows what it will do and asks (`--yes` for a script). It refuses, saying why, while a restore, a migration or a rollback is under way. While the deployment is stopped, [`meridian status`](#meridian-status) says so, and `up`, `upgrade-deployment`, `rollback-deployment` and a restore to a time refuse, naming `meridian start`. Cut short, it finishes when run again.
+
+## `meridian start` { #meridian-start }
+
+```text
+meridian start [--release <name>] [-n <name>] [--timeout <d>]
+```
+
+Starts what `meridian stop` stopped, each to the count it ran at. Cut short, it finishes when run again.
+
 ## `meridian backup`
 
 ```text
@@ -366,6 +392,8 @@ meridian backup [--release <name>] [-n <name>] [--to <dir>] [--timeout <d>]
 Backs the deployment up once, now. It runs the chart's backup CronJob, `<release>-meridian-runtime-backup`, as a Job, whether or not a schedule is set, waits for it, and prints what the Job said it wrote: names, counts, sizes and the file's SHA-256, never a value. The file, `<release>-<UTC time>.meridian-backup`, is written to the deployment's backup volume, sealed to `backup.recipient`. With `--to` it is also copied to a directory on this machine, and its size and SHA-256 checked against what the Job wrote. For what a backup holds and how to set the CronJob up, see [Back up and restore a deployment](../how-to/back-up-and-restore.md).
 
 It needs backups set up in the chart's values: `backup.recipient`, and `backup.path` or `backup.existingClaim`. Without them there is no CronJob, and it says which values to set and the `meridian upgrade-deployment -f <file>` that sets them.
+
+It refuses, before changing anything, a deployment where the lake or the book runs more than one database (`lake.databases` or `bor.databases` above 1): a backup covers only a store's first database. It names the databases it would leave out. `meridian restore`, in each form, refuses the same, and so does a backup taken where a store ran more than one database.
 
 | Flag | Argument | Default | Meaning |
 |---|---|---|---|
@@ -482,7 +510,7 @@ Added in CLI 0.1.60. The same as `--to-time`, with the same checks and steps, to
 ## `meridian status`
 
 ```text
-meridian status [--release <name>] [-n <name>] [--json]
+meridian status [--release <name>] [-n <name>] [--wide] [--json]
 ```
 
 How the deployment is running, read only. First the **Release**: its revision, its state, its chart and app version, and when it was last changed. Where Helm holds it as anything but `deployed`, it adds Helm's own words for why, and the [`meridian rollback-deployment`](#meridian-rollback-deployment) that returns it to its last deployed revision.
@@ -492,13 +520,15 @@ Then **Components**: each workload the chart runs, named by its `meridian.dev/co
 - the image it runs (for a plugin, the plugin's own image, not its sidecar's);
 - how many of its pods are ready, of how many wanted; for a plugin running as shards or with a standby pod, its shards are what it wants ready, and its standby is counted beside them, `2/2 ready, 1 standby`, since a standby waits unready by design (added in CLI 0.1.61);
 - how often they restarted, and why and when the last time (`OOMKilled`, `Error`);
-- each pod's own memory against the limit each pod has, as its working set, the way Kubernetes counts it: the pod's usage less its inactive file cache, read from each node's cAdvisor, or from the metrics API (metrics-server) where that read is refused, which it says; `--json` names where the figure came from in `memory_read`. Without either it says memory in use is not known.
+- each pod's own memory against the limit each pod has, as its working set, the way Kubernetes counts it: the pod's usage less its inactive file cache, read from each node's cAdvisor, or from the metrics API (metrics-server) where that read is refused, which it says; `--json` names where the figure came from in `memory_read`. Without either it says memory in use is not known. A plugin's is its own container's against that container's limit, its sidecar's apart (`--wide`, and `sidecar` in `--json`), changed in CLI 0.1.63.
 
 Then **Database** (added in CLI 0.1.59): the database the deployment brought, its members, whether it runs under Patroni and whether it keeps a WAL archive; each member as `primary`, `standby` or `alone`, ready or not, and how far a standby is behind the primary; a member whose node is not ready, which waits for it and is never force-deleted; whether data checksums and `full_page_writes` are on, as the conductor reads them, with the [`doctor`](#meridian-doctor) hint where either is off; the WAL archiver's last segment and whether it is failing; the replica comparison's last run, with standbys; and whether TLS inside the cluster is on. For a database somebody else runs it says so, with its settings and address.
 
 Then **Integrity and members** (added in CLI 0.1.59): each store member's own answer, its mode (`writer` or `standby`), whether it is ready, and its lag, and from CLI 0.1.60 its zone and the partitions it owns or follows, a long list cut on its line (`and 2 more (--json lists them)`) and whole in `--json`, and from CLI 0.1.61 the members of each writer group past the first, `<store>-group-<g>`; and, under the writer, when the store last read its own records again (`<store>.scrub.intervalDays`), how many it checked, and any finding not yet answered.
 
-While a restore to a time or `upgrade-deployment --enable-checksums` has the deployment stopped, a **Stopped by** block comes first (added in CLI 0.1.59): which command, since when, the CronJobs it suspended, `meridian logs database-offline`, which says where its act is, and the command that takes it from there and starts everything again.
+Each lake member whose write-ahead stream is stuck full, at its rate limit or refused is said too: since when, what it holds against its bound and, at its rate limit, the rate its bounds allow (`members` in `--json`). Added in CLI 0.1.64.
+
+While [`meridian stop`](#meridian-stop) has the deployment stopped, `status` says so first (added in CLI 0.1.64). While a restore to a time or `upgrade-deployment --enable-checksums` has the deployment stopped, a **Stopped by** block comes first (added in CLI 0.1.59): which command, since when, the CronJobs it suspended, `meridian logs database-offline`, which says where its act is, and the command that takes it from there and starts everything again.
 
 Then **Book health**: per account in the book of record, how many of its journal's entries the book replays to answer it since the account's last snapshot, and when that snapshot was taken. Book health is the deployment's own answer, read through the session [`meridian connect`](#meridian-connect) keeps (`--deployment` names one); without a session it says why it was not read, and the rest is still shown.
 
@@ -539,6 +569,7 @@ The components are read through your own kubectl and the release through your ow
 |---|---|---|---|
 | `--release` | `<name>` | `meridian` | The Helm release. |
 | `--json` | | off | One JSON object on stdout: `release`, with `release`, `revision`, `status`, `chart`, `app_version`, `updated` and `description`, or `not_read` with why; `components` and `plugins`, each with `component`, `kind`, `images`, `ready`, `wanted`, `restarts`, `last_restart_reason`, `last_restart_at`, `memory_bytes` (the busiest pod's), `memory_limit_bytes` (each pod's limit) and `pods`, each pod's `pod` and `memory_bytes`, and a plugin also `instance_id`, `plugin_image` and `launched`; `metrics`; and `book_health`, each account's `account_id`, `journal_entries`, `entries_since_snapshot` and `last_snapshot_at_ns`, or `not_read` with why. Added in CLI 0.1.59, beside every key it had: `database`, with `statefulset`, `patroni`, `wal_archive`, `wanted` and `members`, each member's `pod`, `role`, `ready`, `node`, `bytes_behind_primary` and `waits_for_node`; `database_settings`, with `data_checksums`, `full_page_writes` and `primary`; `wal_archiver`, with `last_archived_at`, `seconds_since`, `failed` and `failing`; `replica_comparison`, the last run's answer; `internal_tls`; `stopped_by`, with `act`, `command`, `since`, `resumed_by`, `database_members`, `components` and `cronjobs_suspended`, or null; and `probes`, each store member's `component`, `pod`, `member`, `integrity` and `not_read`. Added in CLI 0.1.60: each probe's `member` names its `zone` and its `partitions`, whole. Added in CLI 0.1.61: a plugin's `standbys`. |
+| `--wide` | | off | Every component's image, pod and member probe in full; without it each is one compact line. Added in CLI 0.1.63. |
 | `--profile` | | off | The resilience profile alone: see [below](#status-profile). |
 
 **Exit codes:** `0` read; `1` no deployment of that release in the namespace, or kubectl failed; `2` asked wrongly.
@@ -546,10 +577,10 @@ The components are read through your own kubectl and the release through your ow
 ### `meridian status --profile` { #status-profile }
 
 ```text
-meridian status --profile [--json] [--deployment <addr>]
+meridian status --profile [--wide] [--json] [--deployment <addr>]
 ```
 
-Added in CLI 0.1.60. The resilience profile as the deployment computes it from its configuration as it is, never a preset's name: its level (Desktop, Single node, Multi-node or Multi-zone) and what the next level lacks, each change with its cost; each failure class and each tier, `met`, `met by restart` or `not met`, with its reason and the change that would meet it and its cost; and never blind per live data type (a second source, standby pods, age and source shown). `--json` also carries the deployment's `advice` on its writer groups and partitions (see [Read the advice](../how-to/scale-out-the-lake-and-the-book.md#read-the-advice)). It changes nothing: a change it names is made with `meridian upgrade-deployment --set`, or at the dashboard's Plugins and Data sources. See [Read your profile](../concepts/service-levels.md#read-your-profile).
+Added in CLI 0.1.60. The resilience profile as the deployment computes it from its configuration as it is, never a preset's name: its level (Desktop, Single node, Multi-node or Multi-zone) and what the next level lacks, each change with its cost; each failure class and each tier, `met`, `met by restart` or `not met`, with its reason and the change that would meet it and its cost; and never blind per live data type (a second source, standby pods, age and source shown). The deployment's `advice` on its writer groups and partitions is printed a line each (`--wide` for each in full, changed in CLI 0.1.63), and carried in `--json` (see [Read the advice](../how-to/scale-out-the-lake-and-the-book.md#read-the-advice)). It changes nothing: a change it names is made with `meridian upgrade-deployment --set`, or at the dashboard's Plugins and Data sources. See [Read your profile](../concepts/service-levels.md#read-your-profile).
 
 It reads the deployment's own answer through the session [`meridian connect`](#meridian-connect) keeps, a deployment admin's; `--json` prints that answer as it is (`level`, `next_level`, `next_level_changes`, `failures`, `tiers`, `advice`, `never_blind` and `computed_at_ns`), as [`dashboard__read_resilience_profile`](core-tools.md#dashboard__read_resilience_profile) answers it.
 
@@ -715,17 +746,17 @@ If the deployment can't be reached, the delegation is still forgotten here. It s
 meridian plugin new <name> [--into <dir>] [--role connectivity|custody|data|operations|pricing|reporting]
 ```
 
-!!! note "CLI 0.1.61"
-    CLI 0.1.61 writes SDK 0.35.0's templates: each role the plugin holds is
+!!! note "CLI 0.1.65"
+    CLI 0.1.65 writes SDK 0.38.0's templates: each role the plugin holds is
     one class, `meridian.roles.<role>.Role`, and the plugin enters through
     `meridian.run(declaration=..., roles=[...], ...)` with its classes
-    registered there. Move a new plugin to SDK 0.37.1 with
+    registered there. Move a new plugin to SDK 0.38.1 with
     [`meridian plugin migrate`](#plugin-migrate). Every template carries a
     `docs/` folder, its whole declaration named in `[tool.meridian]`, and a
     CI workflow checking with the `meridian` release that wrote it
     (`MERIDIAN_VERSION`).
 
-Writes a working plugin to start from: the Python SDK's reference plugin, renamed to `<name>`, or with `--role` that role's template. It needs no network, because the template is compiled into the binary. It writes the plugin's code and its pages, each a view function and a Jinja2 template declared with the levels it serves (a **Setup** page under Manage, at `admin`, and an **Accounts** page under Open and View, at `write` and `read`), its declaration (`src/<module>/declaration.py`, which `[tool.meridian]` names), its documentation (`docs/overview.md`, `setup.md`, `troubleshooting.md`, `terms.md` and `pages.md`, each a short prompt to replace; see [Write a plugin's documentation](../how-to/write-a-plugins-documentation.md)), its tests (`tests/test_page.py`), a `Dockerfile`, `pyproject.toml`, `.dockerignore`, `.gitignore`, `README.md`, `AGENTS.md`, `CLAUDE.md`, a `develop-live` skill for Claude Code, a CI workflow that runs `meridian plugin check --run-tests` (`.github/workflows/check.yaml`), and a pre-push hook, `hooks/pre-push`, then prints the next steps. Where git has no SSH key to sign release tags with, it then offers [`meridian plugin key setup`](#meridian-plugin-key-setup) at a terminal, asking `Set up a signing key now?`, and only says so where there is no terminal. The hook is CI-first: a branch's push runs nothing, its pull request's CI being the gate; a tag push runs nothing either, since [`plugin release`](#meridian-plugin-release) checked main's CI before signing it; and a push straight to `main` runs `meridian plugin check --run-tests` first. Turn it on in a fresh clone with `git config core.hooksPath hooks`. The plugin pins SDK 0.35.0, and needs a deployment on chart 0.1.408. Its `AGENTS.md` teaches a coding agent the kinds of raw record a plugin at the edge declares and their windows, and that a custody plugin keeps each activity's raw record at least as long as the history it reported; how a data plugin records trades and quotes; that work the plugin does on its own changes something only by calling one of its acts as its role's service account (`meridian.runs_as`), each such act naming its check tool, and names the declared algorithm it runs (`meridian.runs_as(role, algorithm_id=...)`); and that a date is worked out in core (`compute_date`, `read_calendar`), never by hand; and that a change raises `version` and adds its `CHANGELOG.md` entry, `## X.Y.Z` with no date, in its own pull request, and a version is then published to a registry with `meridian plugin release`. Which SDK each earlier CLI pinned is in [Moving a plugin to a new release](python-sdk.md#moving-a-plugin-to-a-new-release). See [Your first plugin](../getting-started/first-plugin.md).
+Writes a working plugin to start from: the Python SDK's reference plugin, renamed to `<name>`, or with `--role` that role's template. It needs no network, because the template is compiled into the binary. It writes the plugin's code and its pages, each a view function and a Jinja2 template declared with the levels it serves (a **Setup** page under Manage, at `admin`, and an **Accounts** page under Open and View, at `write` and `read`), its declaration (`src/<module>/declaration.py`, which `[tool.meridian]` names), its documentation (`docs/overview.md`, `setup.md`, `troubleshooting.md`, `terms.md` and `pages.md`, each a short prompt to replace; see [Write a plugin's documentation](../how-to/write-a-plugins-documentation.md)), its tests (`tests/test_page.py`), a `Dockerfile`, `pyproject.toml`, `.dockerignore`, `.gitignore`, `README.md`, `AGENTS.md`, `CLAUDE.md`, a `develop-live` skill for Claude Code, a CI workflow that runs `meridian plugin check --run-tests` (`.github/workflows/check.yaml`), and a pre-push hook, `hooks/pre-push`, then prints the next steps. Where git has no SSH key to sign release tags with, it then offers [`meridian plugin key setup`](#meridian-plugin-key-setup) at a terminal, asking `Set up a signing key now?`, and only says so where there is no terminal. The hook is CI-first: a branch's push runs nothing, its pull request's CI being the gate; a tag push runs nothing either, since [`plugin release`](#meridian-plugin-release) checked main's CI before signing it; and a push straight to `main` runs `meridian plugin check --run-tests` first. Turn it on in a fresh clone with `git config core.hooksPath hooks`. The plugin pins SDK 0.38.0, which runs on chart 0.1.812. Its `AGENTS.md` teaches a coding agent the kinds of raw record a plugin at the edge declares and their windows, and that a custody plugin keeps each activity's raw record at least as long as the history it reported; how a data plugin records trades and quotes; that work the plugin does on its own changes something only by calling one of its acts as its role's service account (`meridian.runs_as`), each such act naming its check tool, and names the declared algorithm it runs (`meridian.runs_as(role, algorithm_id=...)`); and that a date is worked out in core (`compute_date`, `read_calendar`), never by hand; and that a change raises `version` and adds its `CHANGELOG.md` entry, `## X.Y.Z` with no date, in its own pull request, and a version is then published to a registry with `meridian plugin release`. Which SDK each earlier CLI pinned is in [Moving a plugin to a new release](python-sdk.md#moving-a-plugin-to-a-new-release). See [Your first plugin](../getting-started/first-plugin.md).
 
 `<name>` must be lowercase letters, digits and single hyphens, starting with a letter. It becomes the package name, and, with hyphens as underscores, the module name.
 
@@ -752,8 +783,8 @@ Writes a working plugin to start from: the Python SDK's reference plugin, rename
 meridian plugin check [--dir <dir>] [--run-tests] [--verified] [--json]
 ```
 
-!!! note "CLI 0.1.61"
-    CLI 0.1.61 reads the current roles and suites: the data suite's
+!!! note "CLI 0.1.65"
+    CLI 0.1.65 reads the roles and suites of the interface SDK 0.38.0 speaks: the data suite's
     `records-a-derived-series` and `records-a-pools-factor` can be named in
     `not_presented`, and so can every read the suites mark with its `about`
     (datasets, orders, trading instructions, replacements, templates, event
@@ -964,6 +995,9 @@ The rewrites keep a file's formatting and comments wherever they change nothing.
 | 0.36.2 to 0.36.3: a fix and an addition: `option_chains.SeriesTimes` public, the holder of each series' first valid time and first subject, for a chain of the plugin's own; a `Feed` whose calendar names no day keeps New York's | only the pins move | a chain's series built by the plugin itself held with `option_chains.SeriesTimes` (`series-without-a-holder`) |
 | 0.36.3 to 0.37.0: an instance run as shards or with a standby pod: storage per shard, `edge.storage_dir()` the shard's own folder once registered and `edge.instance_storage_dir()` the whole, read before the plugin registers on storage its pods share a `RuntimeError`; `meridian.run` waiting for its sidecar without limit, and, when it is lost, stopping the role classes, waiting to be registered again and calling `on_start` again; the `Trader` sending a placement at most once across a takeover (`trading/sent/<pid>`, a `Sent`'s file read and never written), reading its trading files from storage on start, and reporting a charge under its key (`report_charge(idempotency_key=)`); an archive's bucket asked before each registration; one `Plugin` per process keeping raw records; `meridian-storage`. Breaking. It needs chart 0.1.632. See [0.36.3 to 0.37.0](python-sdk.md#0363-to-0370) | the connectivity template's `trading_files(edge.storage_dir())` and the `Trader`'s `sent=`, `enabled=` and `watched=` built from it removed, the `Trader` reading them on start (`trading-files-on-start`) | `edge.storage_dir()` read before the plugin registers, at a module's top level, in a class body, `main()` or an `__init__`, moved to the class's `on_start` (`storage-read-before-register`); a `Sent`'s file (`sent.json`, `enabled.json`, `charged.json`) read whole, read through the `Sent` or its marker file instead (`noted-file-read-whole`) |
 | 0.37.0 to 0.37.1: a fix: a raw record kept from two threads at once waits its turn: `RawStore.keep_line`, `keep` or `tend` while another thread is in `keep_line` waits, the wait for the thread and for another pod's lock sharing two seconds, then `TimeoutError` with nothing written; `keep`, `tend` and `get` never close a file another thread is writing. See [the 0.37.1 release note](release-notes.md#the-python-sdk) | only the pins move | none |
+| 0.37.1 to 0.37.2: a fix: each file the SDK keeps for a plugin is written whole, so a crash or a lost node leaves the old file or the new one, readable and writable by its owner only | only the pins move | none |
+| 0.37.2 to 0.38.0: a new interface version, which a deployment on chart 0.1.812 requires: a plugin built on an earlier release is refused at registration until migrated. The change events, their rows, `Delivery` arms and handlers renamed (`OrderChangedEvent`, `"OrderChanged"`, `order_changed`, `on_order_changed`); `read_accounts_for_linking` as `list_accounts`; four rows renamed; a field naming a record by its ID says so (`pair_instrument_ids`, `destination_venue_id` and the rest); the deprecated `venue_account_type`, `currency_assumed` and `also_counted_in_cash` removed; a leg's fill naming its package's by `package_venue_execution_id`; the book's list results' `watermark` (was `as_of`); the `Trader`'s and `report_fill`'s fills keyed by finality level. Breaking. See [0.37.2 to 0.38.0](python-sdk.md#0372-to-0380) | the six change events, their rows, arms on a `Delivery` the step can see and handlers in a role class (`changed-event-classes`, `changed-rows`, `delivery-arms`, `changed-handlers`); the account reads as `ListAccounts` (`list-accounts-rows`, `list-accounts-op`, `list-accounts-classes`); the four renamed rows; a renamed field as a keyword of the SDK's classes and typed operations, and `meridian.bounds`' counts after it (`field-keywords`, `field-has-field`, `bounds-counts`); the removed fields' keywords dropped (`venue-account-type-removed`, `currency-assumed-removed`, `counted-in-cash-removed`); a leg's `package_execution_id=` as `package_venue_execution_id=` (`leg-package-fill`) | a dropped field that said something (`removed-field-said`); an old arm, handler, field or key the step cannot tell from the plugin's own (`arm-key`, `field-read`, `field-key`, `field-own-op`); pin the plugin's e2e images to a core of this release (`core-images`); a list result's `as_of`, read as `watermark` |
+| 0.38.0 to 0.38.1: a fix to the step to 0.38.0, which renames a `Delivery` arm or a handler only where the SDK's is meant, and leaves the plugin's own method and its calls | only the pins move | in a plugin 0.38.0's step moved, a call to its own method renamed as an arm (`order_changed`), written back |
 | 0.31.0 to 0.31.1: a saved setting value no longer among its choices, or not of its kind, is delivered unset rather than raised (`Settings.refused`, `meridian.RefusedSetting`, `request.own_settings_refused`); an event-contract venue's map keeps a range market's bounds, and `event_contracts.Feed.stated_identifiers`; the pricing template declares no storage; the templates' `AGENTS.md` on publishing to a registry. See [0.31.0 to 0.31.1](python-sdk.md#0310-to-0311) | Nothing: only the pins move | |
 
 `plugin migrate` adds three rules of its own: `base-digest`, for a base pinned by digest whose new digest could not be read, with the `docker buildx imagetools inspect` that names it; `pin-elsewhere`, for the old release still named in another file (a Makefile's base image, a workflow, a README), which it reports rather than moves because some of those are history; and `unreadable`, for a file that is not UTF-8, or that a step could not read as Python, which it leaves as it was.

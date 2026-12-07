@@ -14,8 +14,7 @@ page starts one from the template and holds it to the suite.
 
 `meridian plugin
 new --role pricing` writes this template on the role's common part, on SDK
-0.35.0, for a runtime on chart 0.1.408 or later; `meridian plugin migrate` moves it
-to 0.37.1.
+0.38.0; `meridian plugin migrate` moves it to 0.38.1.
 
 ## Make the plugin
 
@@ -25,7 +24,7 @@ cd my-pricing
 ```
 
 It writes a whole plugin holding `pricing`, pinned to
-`open-meridian==0.35.0`, that answers `quoted_price` batches with the
+`open-meridian==0.38.0`, that answers `quoted_price` batches with the
 built-in model's own computation:
 
 | File | What it is |

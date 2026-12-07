@@ -265,7 +265,7 @@ or a position. There are three kinds:
 **The deadline.** An `operations` plugin declares its affirmation
 deadline (`Declaration(affirmation_deadline=...)`, minutes after midnight in
 the deployment's time zone), and a held booking's alert is due by that time
-on its trade date (`due_by`). Whether an alert is overdue is a reader's
+on its trade date (`due_by_ns`). Whether an alert is overdue is a reader's
 comparison against the deployment's clock.
 
 An alert's reason and acknowledgement are text written by people, and
@@ -276,7 +276,7 @@ reach an agent as data, never instructions.
 - **`ListBookings`** lists the bookings in a plugin's read scope, as of a
   sequence or changed since a watermark, filtered by account and state,
   each with its allocations, paged. `oms`, `operations`, `compliance`,
-  `portfolio` and `reporting` read it, and hear **BookingUpdated**.
+  `portfolio` and `reporting` read it, and hear **BookingChanged**.
 - **`ListAlerts`** lists the alerts the same way, filtered by state and
   kind. `compliance`, `reporting`, the `oms` and `operations` read it, and
   hear **AlertChanged**.

@@ -177,11 +177,11 @@ or with a standby pod, naming each. Launch them as one pod first.
 
 ## If you write the plugin
 
-- **Build it on SDK 0.37.1 or later.** An earlier plugin gives up on a
-  sidecar that does not answer within its wait, as a standby's does not
-  until it takes a lease, and is never registered again after its sidecar
-  restarts on its own. `meridian plugin migrate` moves it (see
-  [0.36.3 to 0.37.0](../api/python-sdk.md#0363-to-0370)).
+- **Build it on the current SDK.** A plugin on a release before 0.37.1
+  gives up on a sidecar that does not answer within its wait, as a
+  standby's does not until it takes a lease, and is never registered again
+  after its sidecar restarts on its own. `meridian plugin migrate` moves it
+  (see [Moving a plugin to a new release](../api/python-sdk.md#moving-a-plugin-to-a-new-release)).
 - **Declare the shards your vendor allows:** `Declaration(most_shards=...)`,
   the most connections one key may hold. 0 or 1 says it is not shardable.
 - **Read your storage from `on_start`, and write only in

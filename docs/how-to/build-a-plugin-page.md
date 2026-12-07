@@ -192,7 +192,7 @@ The map takes three lists, as JSON inside the element:
 | Data | Where it comes from |
 |---|---|
 | `external_accounts` | The accounts the plugin reported with [`report_external_accounts`](../api/typed-operations.md#report_external_accounts): `external_account_id` (required), `name`, `detail` (a line under the name), `custodian` and `account_type` (to pre-fill a new account), and `note` (a hint). |
-| `accounts` | The firm's accounts, from [`read_accounts_for_linking`](../api/typed-operations.md#read_accounts_for_linking), acting for the admin viewing the page under Manage: `account_id`, `name`, `custodian`, `account_type`, and `open` (default `true`). Only open accounts are offered. `null` says they could not be read. |
+| `accounts` | The firm's accounts, from [`list_accounts`](../api/typed-operations.md#list_accounts), acting for the admin viewing the page under Manage: `account_id`, `name`, `custodian`, `account_type`, and `open` (default `true`). Only open accounts are offered. `null` says they could not be read. |
 | `links` | The plugin's links, exactly as [`AccountScope.links`](../api/python-sdk.md#accountscope) gives them: `external_account_id`, `account_id`, `account_name`. An external account in this list is linked, to that account; one not in it is not linked. |
 
 The links are read, never guessed: the plugin holds the latest `AccountScope` from
@@ -210,13 +210,16 @@ def account_map_json(
     accounts: list[ops.AccountRecord] | None,  # None when they could not be read
     scope: meridian.AccountScope,
 ) -> str:
+    def kind(a: meridian.ExternalAccount) -> str:  # the kind reported, or the vendor's own words
+        return a.account_kind_as_reported.text if a.account_kind_as_reported else str(a.account_kind or "")
+
     data = {
         "external_accounts": [
             {
                 "external_account_id": a.external_account_id,
                 "name": a.name,
-                "detail": a.venue_account_type,
-                "account_type": a.venue_account_type,
+                "detail": kind(a),
+                "account_type": kind(a),
             }
             for a in reported
         ],

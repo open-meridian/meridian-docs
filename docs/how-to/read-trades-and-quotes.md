@@ -37,8 +37,8 @@ meridian plugin new my-desk
 cd my-desk
 ```
 
-It writes the plugin on open-meridian 0.35.0. It, and a plugin an older CLI wrote,
-moves to 0.37.1 with [`meridian plugin migrate`](../api/cli.md#plugin-migrate), which
+It writes the plugin on open-meridian 0.38.0. It, and a plugin an older CLI wrote,
+moves to 0.38.1 with [`meridian plugin migrate`](../api/cli.md#plugin-migrate), which
 works only on what git holds: commit it first. Then, in `pyproject.toml`:
 
 ```toml
@@ -194,9 +194,11 @@ async def claims(recorder):
 
 async def places(recorder):
     await recorder.resolve_instrument(instrument_id="LCL-AAPL")
-    await recorder.resolve_venue(identifiers=[meridian.Identifier(scheme="mic", value="XNAS")], as_of_ns=open_ns)
+    venue = await recorder.resolve_venue(identifiers=[meridian.Identifier(scheme="mic", value="XNAS")],
+                                         as_of_ns=open_ns)
     await recorder.create_placement(order_id=ORDER, connectivity_instance_id=BROKER, venue_account_code=CODE,
-                                    quantity=Decimal("10"), destination="XNAS", idempotency_key="place:ORD-1:1")
+                                    quantity=Decimal("10"), destination_venue_id=venue.venue.venue_id,
+                                    idempotency_key="place:ORD-1:1")
 
 async def proposes_a_child(recorder):
     await recorder.propose_order(account_id=ACCOUNT, instrument_id="LCL-AAPL", side="buy", quantity=Decimal("2"),
@@ -220,7 +222,7 @@ async def enters_a_manual_fill(recorder):   # for a person, at the desk's page
 
 async def reads_orders(recorder):
     first = await recorder.list_orders(account_id=ACCOUNT)
-    await recorder.list_orders(account_id=ACCOUNT, since=first.as_of)
+    await recorder.list_orders(account_id=ACCOUNT, since=first.watermark)
 
 async def reads_instructions(recorder):
     await recorder.list_trading_instructions()
@@ -239,11 +241,11 @@ PRODUCERS = {
     "maps-an-account-to-a-venue-account-code": maps_an_account,
     "hears-and-reads-a-venues-catalogue": then(
         hearing(("ReportVenueCatalogue", ops.VenueCatalogueEvent(), "report_venue_catalogue")), reads_the_catalogue),
-    "claims-a-released-order": then(hearing(("OrderUpdated", ops.OrderUpdatedEvent(), "order_updated")), claims),
+    "claims-a-released-order": then(hearing(("OrderChanged", ops.OrderChangedEvent(), "order_changed")), claims),
     "places-at-a-linked-connectivity-plugin": places,
     "proposes-a-child-order": proposes_a_child,
     "hears-a-placement-and-an-execution": hearing(
-        ("PlacementUpdated", ops.PlacementUpdatedEvent(), "placement_updated"),
+        ("PlacementChanged", ops.PlacementChangedEvent(), "placement_changed"),
         ("ExecutionRecorded", ops.ExecutionRecordedEvent(), "execution_recorded")),
     "cancels-a-placement": cancels_a_placement,
     "asks-to-cancel-an-order": cancels_the_order,

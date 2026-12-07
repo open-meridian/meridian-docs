@@ -38,7 +38,7 @@ kubectl config current-context
 meridian doctor
 ```
 
-**Check:** `meridian --version` says 0.1.61 or later, Docker prints a version, and `meridian doctor`
+**Check:** `meridian --version` says 0.1.65 or later, Docker prints a version, and `meridian doctor`
 ends `doctor: nothing here would stop an install`. For each line it marks `stops`, do what it says
 and run it again. If there is no cluster at all, hand over to the person: installing one is
 theirs.
@@ -63,7 +63,7 @@ may ask you to trust this machine's certificate authority, which on macOS asks f
 
 ```bash
 export MERIDIAN_ENROLMENT_CODE=ENR-XXXX-XXXX-XXXX
-meridian up --id DEP-XXXXXXXXXXXXXXXXXXXXXXXXXX --development --no-archive --chart-version 0.1.632
+meridian up --id DEP-XXXXXXXXXXXXXXXXXXXXXXXXXX --development --no-archive --chart-version 0.1.812
 ```
 
 `--development` lets plugins run code as it is written, which nobody has reviewed. Never use it on
@@ -136,21 +136,21 @@ does instead, on the dashboard at <https://meridian.localhost>.
 Bank's euro reference rates. It needs no key and no account.
 
 ```bash
-[ -d plugin-ecb ] || git clone --quiet --depth 1 --branch v0.6.1 https://github.com/open-meridian/plugin-ecb.git
+[ -d plugin-ecb ] || git clone --quiet --depth 1 --branch v0.7.0 https://github.com/open-meridian/plugin-ecb.git
 meridian plugin list
 ```
 
-Unless `Versions:` lists `ecb 0.6.1`, upload it. It builds the image with Docker:
+Unless `Versions:` lists `ecb 0.7.0`, upload it. It builds the image with Docker:
 
 ```bash
 meridian plugin upload --dir plugin-ecb
 ```
 
-Unless `Launches:` lists `ecb  ecb 0.6.1  launched`, tell the person it asks for one role, `data`,
+Unless `Launches:` lists `ecb  ecb 0.7.0  launched`, tell the person it asks for one role, `data`,
 which records a vendor's data in the deployment, and wait for their yes. Then:
 
 ```bash
-meridian plugin launch ecb 0.6.1 --instance ecb --yes
+meridian plugin launch ecb 0.7.0 --instance ecb --yes
 ```
 
-**Check:** `meridian plugin list` lists `ecb  ecb 0.6.1  launched`.
+**Check:** `meridian plugin list` lists `ecb  ecb 0.7.0  launched`.

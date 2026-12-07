@@ -2,9 +2,9 @@
 
 This page stands up, on your own machine, a development deployment of Open Meridian with
 [FINOS Workspace](https://github.com/open-meridian/finos-workspace/tree/open-meridian)'s dashboards
-running as one of its plugins. Its **FX reference rates** dashboard shows the rates your deployment
-records from the European Central Bank, with each rate's date and source, and looks up an
-instrument in your deployment's master. The data is your deployment's own.
+running as one of its plugins. Its **Open Meridian** app shows the reference rates your deployment
+records from the European Central Bank, each with its business date, and looks up an instrument
+in your deployment's master. The data is your deployment's own.
 
 Give a coding agent this page's address. It runs the steps marked **Agent** and hands you each step
 marked **You**.
@@ -22,7 +22,7 @@ marked **You**.
 sed -n 's/^version = "\(.*\)"/\1/p' finos-workspace/open-meridian/plugin/pyproject.toml
 ```
 
-**Check:** it prints `0.3.0`.
+**Check:** it prints `0.7.0`.
 
 ## 9. Build its front end
 
@@ -44,22 +44,22 @@ finos-workspace/open-meridian/ci/frontend.sh
 meridian plugin list
 ```
 
-Unless `Versions:` lists `workspace 0.3.0`, upload it:
+Unless `Versions:` lists `workspace 0.7.0`, upload it:
 
 ```bash
 meridian plugin upload --dir finos-workspace/open-meridian/plugin
 ```
 
-Unless `Launches:` lists `workspace  workspace 0.3.0  launched`, tell the person it asks for two
+Unless `Launches:` lists `workspace  workspace 0.7.0  launched`, tell the person it asks for two
 roles, both reading and neither recording anything: `reporting`, for the deployment's own view of
-the rates and the instrument lookup, and `signal`, for the rates by source. Wait for their yes,
+the rates and the instrument lookup, and `signal`, for the reads by source. Wait for their yes,
 then:
 
 ```bash
-meridian plugin launch workspace 0.3.0 --instance workspace --yes
+meridian plugin launch workspace 0.7.0 --instance workspace --yes
 ```
 
-**Check:** `meridian plugin list` lists `workspace  workspace 0.3.0  launched`.
+**Check:** `meridian plugin list` lists `workspace  workspace 0.7.0  launched`.
 
 ## 11. License the dataset and give yourself access
 
@@ -98,8 +98,8 @@ the answer says the lake holds no reference rate yet. With no MCP connection, go
 person's check.
 
 **You.** Open the link `meridian plugin open --instance workspace --level view` prints, or choose
-**View** on `workspace` on the dashboard's home. On its **Apps** page, choose
-**FX reference rates**: the table and the chart show the rates, and the lookup finds `EUR/USD`.
+**View** on `workspace` on the dashboard's home. On its **Apps** page, choose **Open Meridian**:
+its rates table and chart show the rates, and the instrument lookup finds `EUR/USD`.
 
 ## If something is not right
 
@@ -109,7 +109,7 @@ Each widget that cannot read says why rather than showing an empty table:
 |---|---|
 | Refused: This plugin is not entitled to … | Step 12. |
 | The lake holds no reference rate yet. | Step 7's check; then read again a few minutes later. |
-| A source's group, or the Open Meridian group, is missing | Step 11: the access group needs `Read` on both roles. |
+| A source's folder, or the Open Meridian folder, is missing | Step 11: the access group needs `Read` on both roles. A source's folder also needs step 12. |
 
 For anything else, see [Troubleshoot an install](../../how-to/troubleshoot-install.md), and the
 integration's own [README](https://github.com/open-meridian/finos-workspace/tree/open-meridian#running-it-with-open-meridian).

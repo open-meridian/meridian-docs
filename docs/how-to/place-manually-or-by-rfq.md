@@ -16,7 +16,7 @@ counterparty as its destination, and its evidence:
 reply = await role.create_placement(
     order_id=order_id,
     placement_type="manual",
-    destination="VEN-...",                      # the counterparty
+    destination_venue_id="VEN-...",             # the counterparty
     counterparty_contact="J. Smith, FX desk",
     agreed_at_ns=agreed_at_ns,
     agreed_precision="second",
@@ -49,7 +49,7 @@ lists `rfq` for the account's code on its catalogue
 ([`read_venue_catalogue`](../api/typed-operations.md#read_venue_catalogue)).
 The connectivity plugin asks its venue and records each dealer's quote on
 the placement; the `ems` hears them on the placement
-(`placement_updated`). Show the open quotes, best first, and let the
+(`placement_changed`). Show the open quotes, best first, and let the
 person pick:
 
 ```python

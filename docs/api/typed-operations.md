@@ -15,7 +15,7 @@ The operations are generated, not written by hand. One generator reads the inter
 - the sidecar's side of it;
 - the Python methods of the role classes, [`meridian.roles.<role>.Role`](python-sdk.md#role-classes).
 
-This page lists every operation in SDK 0.37.1: holdings ingestion and [the custodian's activity](../concepts/the-custodians-activity.md), the [book of record](../concepts/the-book-of-record.md)'s commands and reads, instrument and venue resolution, [the lake](../concepts/the-lake.md)'s records and reads, [the order path](#the-order-path), [booking](../concepts/booking.md), the [settlement calendars' reads](#settlement-calendars-reads), and the [one-ID model](../concepts/one-id.md)'s reads, [`list_replacements`](#list_replacements), [`list_templates`](#list_templates) and [`read_template`](#read_template), with `reference`'s [`offer_template_fields`](#offer_template_fields); the [analytics component, event groups, bounded lake query and agents' guard](#analytics-and-event-groups); [RFQ quotes, execution costs, rates, liveness and latency](#rfq-costs-rates-and-liveness); [listed options and futures, companies and corporate actions, derived series and saved scenarios, the stale-reference actions permitted, and the filings slice and quality states core serves later](#options-companies-and-scenarios); and [factors and an underlying's expirations](#factors-and-expirations), with fixed income's prices and fills. A resolve answers whether its record is provisional. The book refuses an entry missing what it requires, `REFUSAL_REASON_INCOMPLETE`, naming each missing field (see [What the book requires](#what-the-book-requires)). A command naming an order, a placement, a change request or a locate by its ID is admitted on the role's grant and held by the book to the plugin's write scope (see [The order lifecycle](../concepts/the-order-lifecycle.md#a-command-naming-a-record-by-its-id)).
+This page lists every operation in SDK 0.38.1: holdings ingestion and [the custodian's activity](../concepts/the-custodians-activity.md), the [book of record](../concepts/the-book-of-record.md)'s commands and reads, instrument and venue resolution, [the lake](../concepts/the-lake.md)'s records and reads, [the order path](#the-order-path), [booking](../concepts/booking.md), the [settlement calendars' reads](#settlement-calendars-reads), and the [one-ID model](../concepts/one-id.md)'s reads, [`list_replacements`](#list_replacements), [`list_templates`](#list_templates) and [`read_template`](#read_template), with `reference`'s [`offer_template_fields`](#offer_template_fields); the [analytics component, event groups, bounded lake query and agents' guard](#analytics-and-event-groups); [RFQ quotes, execution costs, rates, liveness and latency](#rfq-costs-rates-and-liveness); [listed options and futures, companies and corporate actions, derived series and saved scenarios, the stale-reference actions permitted, and the filings slice and quality states](#options-companies-and-scenarios); and [factors and an underlying's expirations](#factors-and-expirations), with fixed income's prices and fills. A resolve answers whether its record is provisional. The book refuses an entry missing what it requires, `REFUSAL_REASON_INCOMPLETE`, naming each missing field (see [What the book requires](#what-the-book-requires)). A command naming an order, a placement, a change request or a locate by its ID is admitted on the role's grant and held by the book to the plugin's write scope (see [The order lifecycle](../concepts/the-order-lifecycle.md#a-command-naming-a-record-by-its-id)).
 
 Three calls every plugin may make are in the Python SDK rather than here: reading the [prepared change](python-sdk.md#prepared) a page was opened from (`ReadPreparedCall`), saving [a person's own settings](python-sdk.md#own_settings) (`SetOwnSettings`), and calling one of the plugin's own acts as the [service account](../concepts/service-accounts.md) its role runs as (`CallAsServiceAccount`, offered as [`meridian.runs_as`](python-sdk.md#runs_as)). Where the dashboard makes such an act, its route is reached with a service account's claims and sends what it sends for a person, `acting_for` the header it received (see [Acting for a person](#acting-for-a-person)); the book records the service account and its owner as the entry's actor.
 
@@ -35,7 +35,7 @@ Three calls every plugin may make are in the Python SDK rather than here: readin
 | [`list_sync_statuses`](#list_sync_statuses) | `ListSyncStatuses` | W2.14 Read an account's sync status | query | `operations` | `ListSyncStatusesResult` |
 | [`resolve_identifier`](#resolve_identifier) | `ResolveIdentifier` | W3.1 Resolve an identifier set | query | `custody`, `data`, `reporting`, `connectivity` | `ResolveIdentifierResult` |
 | [`report_missing_instrument`](#report_missing_instrument) | `ReportMissingInstrument` | W3.2 Report that a resolution missed | event | `custody`, `data`, `connectivity` | `Published` |
-| [`read_accounts_for_linking`](#read_accounts_for_linking) | `ReadAccountsForLinking` | W6.4 Link a plugin's external account | query | `custody` | `ReadAccountsForLinkingResult` |
+| [`list_accounts`](#list_accounts) | `ListAccounts` | W6.4 Link a plugin's external account | query | `custody` | `ListAccountsResult` |
 | [`link_external_account`](#link_external_account) | `LinkExternalAccount` | W6.4 Link a plugin's external account | command | `custody` | `LinkExternalAccountResult` |
 | [`resolve_instrument`](#resolve_instrument) | `ResolveInstrument` | W3.6 Resolve an instrument for display | query | `portfolio`, `reporting`, `compliance`, `oms`, `operations`, `data`, `ems`, `connectivity` | `ResolveInstrumentResult` |
 | [`record_opening_balance`](#record_opening_balance) | `RecordOpeningBalance` | W9.1 Record an account's opening balance | command | `operations` | `RecordOpeningBalanceResult` |
@@ -257,7 +257,7 @@ The sidecar also puts the plugin's own instance in place of `{instance}` in a to
 
 The sidecar stamps the plugin's [read scope](../concepts/accounts.md#how-accounts-bound-a-plugin) on every read, and the store answers only within it: a read naming an account outside it is refused with `NotGranted`, one naming none answers every account in it, and a plugin whose read scope is empty reads nothing. A plugin reads its whole scope as itself, and serves each person from it with `caller.read`. What it hears with [their role classes' `on_<event>` methods](python-sdk.md#events) is held to the same scope.
 
-Each read answers a page, the next page's `cursor` in `next_cursor`, empty on the last, and `as_of`, the [`Watermark`](#watermark) it was read at. Given a watermark as `since`, a read answers only what changed after it. `receive` reads this way to seed and to catch up, so a plugin hearing a row seldom reads it itself.
+Each read answers a page, the next page's `cursor` in `next_cursor`, empty on the last, and `watermark`, the [`Watermark`](#watermark) it was read at. Given a watermark as `since`, a read answers only what changed after it. `receive` reads this way to seed and to catch up, so a plugin hearing a row seldom reads it itself.
 
 ### Acting for a person
 
@@ -270,11 +270,11 @@ For `record_holdings_statement`, `record_holding`, `record_activity`, `re_resolv
 
 A person narrows what a plugin may do and never widens it.
 
-**A service account's header.** An act's route reached for a call the dashboard admitted for the role's [service account](../concepts/service-accounts.md) reads a caller whose `subject_kind` is a service account, naming its owner (see [`Caller`](python-sdk.md#caller)). Pass its header as `acting_for`, as for a person: the sidecar admits the command as it admits a person's under Open, by the account's `write` on the role and its accounts there, and stamps the service account, its kind and its owner beside it (`acting_for_kind`, `owner_subject`). Such claims are good for that one call, for at most 60 seconds, and reach no read or command of the deployment's configuration but filing a ticket and reading back what was filed: `read_accounts_for_linking`, `link_external_account`, reading a prepared change and saving a person's own settings are refused.
+**A service account's header.** An act's route reached for a call the dashboard admitted for the role's [service account](../concepts/service-accounts.md) reads a caller whose `subject_kind` is a service account, naming its owner (see [`Caller`](python-sdk.md#caller)). Pass its header as `acting_for`, as for a person: the sidecar admits the command as it admits a person's under Open, by the account's `write` on the role and its accounts there, and stamps the service account, its kind and its owner beside it (`acting_for_kind`, `owner_subject`). Such claims are good for that one call, for at most 60 seconds, and reach no read or command of the deployment's configuration but filing a ticket and reading back what was filed: `list_accounts`, `link_external_account`, reading a prepared change and saving a person's own settings are refused.
 
 Of the book's commands, the findings (`record_break`, `record_account_figures` and `record_encumbrances`) are a plugin's to send as itself. The rest are justified acts, which the book refuses without a person or a service account, and a reason: see [The book's commands](#the-books-commands).
 
-For `read_accounts_for_linking` and `link_external_account`, it is required. They touch the deployment's configuration, which a plugin reaches only acting for an admin of the plugin in a session opened by **Manage**, at `admin`, and never as itself. Without an assertion, or with one from a session at any other level, the sidecar refuses the call with `NotGranted`. They are the only reads and commands the sidecar admits for a person in a Manage session: that session reaches no account's data.
+For `list_accounts` and `link_external_account`, it is required. They touch the deployment's configuration, which a plugin reaches only acting for an admin of the plugin in a session opened by **Manage**, at `admin`, and never as itself. Without an assertion, or with one from a session at any other level, the sidecar refuses the call with `NotGranted`. They are the only reads and commands the sidecar admits for a person in a Manage session: that session reaches no account's data.
 
 ### The book's commands { #the-books-commands }
 
@@ -427,7 +427,7 @@ async def report_external_accounts(
 |---|---|
 | gRPC | `rpc ReportExternalAccounts(ReportExternalAccountsParams) returns (Published)` |
 | Workflow step | W2.8, Report the accounts a connection reaches |
-| Kind | event, on `platform.custody.{instance}.event.external-accounts` |
+| Kind | event, on `platform.custody.{instance}.event.external-accounts-reported` |
 | Role | `custody` |
 | Heard by | the dashboard, which counts the unlinked ones on the plugin's health |
 
@@ -443,14 +443,16 @@ The sidecar keeps the list as the accounts a link from this plugin may name.
 
 ```python
 import meridian
+from meridian import edge
 
 await role.report_external_accounts(
     accounts=[
         meridian.ExternalAccount(
-            external_account_id="acct-1", name="Individual brokerage", venue_account_type="Individual"
+            external_account_id="acct-1", name="Individual brokerage",
+            account_kind_as_reported=edge.as_reported("myvendor:account-type", "INDIVIDUAL", "Individual"),
         ),
         meridian.ExternalAccount(
-            external_account_id="acct-2", name="Rollover IRA", venue_account_type="IRA"
+            external_account_id="acct-2", name="Rollover IRA", account_kind="retirement"
         ),
     ],
 )
@@ -473,7 +475,7 @@ async def report_sync_status(
 |---|---|
 | gRPC | `rpc ReportSyncStatus(ReportSyncStatusParams) returns (Published)` |
 | Workflow step | W2.1, Observe the brokerage sync state |
-| Kind | event, on `platform.custody.{instance}.event.sync-status` |
+| Kind | event, on `platform.custody.{instance}.event.sync-status-reported` |
 | Role | `custody` |
 | Heard by | the dashboard, which shows it on the **Overview** tab of the plugin's view in Settings; and the street store, which keeps each one for `operations` to read and hear (W2.13, see [`list_sync_statuses`](#list_sync_statuses)) |
 
@@ -526,9 +528,7 @@ A statement read this morning may be as of yesterday's close.
 ```python
 async def record_holdings_statement(
     self, *, source: str = "", external_statement_id: str = "", as_of_date: str = "",
-    read_at_ns: int = 0, expected_rows: int = 0, buying_power: Money | None = None,
-    margin_requirement: Money | None = None, maintenance_excess: Money | None = None,
-    currency_assumed: bool = False, external_account_id: str = "",
+    read_at_ns: int = 0, expected_rows: int = 0, external_account_id: str = "",
     figures: Sequence[StatementFigures] = (), institution: str = "",
     security_interest: bool | None = None, acting_for: str | None = None,
 ) -> RecordHoldingsStatementResult
@@ -538,7 +538,7 @@ async def record_holdings_statement(
 |---|---|
 | gRPC | `rpc RecordHoldingsStatement(RecordHoldingsStatementParams) returns (RecordHoldingsStatementResult)` |
 | Workflow step | W2.2, Open a holdings statement |
-| Kind | command, on `platform.street.command.record-statement` |
+| Kind | command, on `platform.street.command.record-holdings-statement` |
 | Role | `custody` |
 | Served by | the street store: what custodians say is held |
 
@@ -552,9 +552,7 @@ async def record_holdings_statement(
 | `external_account_id` | `str` | yes, by the sidecar | The account as the rail knows it, the one the statement's rows name. The sidecar translates it through its link, and refuses it when empty or not linked. |
 | `institution` | `str` | no | The institution holding the external account, as the plugin names it: the brokerage behind an aggregator, as SnapTrade names it, or the venue itself for a plugin that reads the venue directly. Empty where the source does not say. |
 | `figures` | sequence of [`StatementFigures`](#statementfigures) | no | The account's figures, one set per margin segment the venue reports, each naming its segment as the venue does; the set with no segment is the account's as a whole. No two sets name the same segment. Every figure is as the venue reported it, and never derived from the holdings. |
-| `currency_assumed` | `bool` | no | `True` when the venue stated no currency for these figures, and the one given is the plugin's own assumption. Of every set in `figures`. Deprecated for the figures' provenance ([keep what your custody plugin converts](../how-to/keep-what-the-edge-converts.md)). |
 | `security_interest` | `bool` or `None` | no | `True` when the account servicer holds a lien or a right of set-off over the account, as the statement reports it; `None` where it does not say. Not an encumbrance: it reduces no holding's available quantity. |
-| `buying_power`, `margin_requirement`, `maintenance_excess` | [`Money`](#money) or `None` | no | Superseded by `figures`. Sent alone, they are read as the set with no segment; sent beside `figures`, they are refused. [`meridian plugin migrate`](cli.md#plugin-migrate) rewrites them into `figures`. |
 | `acting_for` | `str` or `None` | no | The `Meridian-Caller` header of the person this is sent for. See [Acting for a person](#acting-for-a-person). |
 
 A brokerage's own total account value goes in `net_liquidation`, in the set with no segment, as the brokerage reports it: never a sum the plugin makes of the holdings.
@@ -569,7 +567,7 @@ A brokerage's own total account value goes in `net_liquidation`, in the set with
 **Errors:**
 
 - `TypeError` or `ValueError` for an amount or a number, one inside `figures` named by its path (`figures[0].collateral[1].haircut`).
-- `ValueError`, before anything is sent, for two sets naming one segment, a collateral balance neither posted nor received, or a flat figure beside `figures`, in the sidecar's words: the sidecar refuses each as `invalid` too.
+- `ValueError`, before anything is sent, for two sets naming one segment, or a collateral balance neither posted nor received, in the sidecar's words: the sidecar refuses each as `invalid` too.
 - `invalid` for an empty `external_account_id`, and [`NotLinked`](#an-unlinked-external-account) for one not linked.
 - `NotGranted` when the linked account is outside the plugin's write scope, or when the person in `acting_for` may not write it.
 - `not vouched for` for an `acting_for` that is not accepted.
@@ -619,7 +617,6 @@ async def record_holding(
     unresolved_identifiers: Sequence[Identifier] = (), quantity: Decimal | int,
     market_value: Money | None = None, external_account_id: str = "",
     side: HoldingSide | str | None = None, settle_date_quantity: Decimal | int | None = None,
-    currency_assumed: bool = False, also_counted_in_cash: bool = False,
     cost_basis: Money | None = None, lots: Sequence[ReportedLot] = (),
     margin_requirement: Money | None = None, average_cost: Money | None = None,
     available_quantity: Decimal | int | None = None,
@@ -647,8 +644,6 @@ async def record_holding(
 | `external_account_id` | `str` | yes, by the sidecar | The account as the rail knows it. The sidecar translates it through its link, and refuses it when empty or not linked. |
 | `side` | [`HoldingSide`](#holdingside) or `None` | yes, by the street store | Long or short, stated rather than read off the sign. `None` leaves it unset, and the street store refuses the row. A venue that reports an account's long and short of one instrument apart sends two rows, one on each side. |
 | `settle_date_quantity` | `Decimal`, `int` or `None` | no | The settle-date quantity: what is held counting only settled trades, where the venue reports it. For cash, the settled cash. |
-| `currency_assumed` | `bool` | no | `True` when the venue stated no currency, and the one given is the plugin's own assumption: the market value's currency, and for cash the currency whose cash instrument the row names. Deprecated for the row's provenance. |
-| `also_counted_in_cash` | `bool` | no | `True` when this position's value is also included in the account's cash holding as the venue reports it. Deprecated: the street counts each asset once, and a custody plugin sends the cash net of the fund ([keep what your custody plugin converts](../how-to/keep-what-the-edge-converts.md)). |
 | `cost_basis` | [`Money`](#money) or `None` | no | The holding's total cost, as the venue reports it. |
 | `average_cost` | [`Money`](#money) or `None` | no | The venue's average cost per unit, in the venue's own unit: SnapTrade's is per share, even for an option whose quantity counts contracts. Never multiplied out by the quantity or a multiplier into a cost basis, nor a cost basis divided into it: give whichever the venue reports, or both. |
 | `lots` | sequence of [`ReportedLot`](#reportedlot) | no | The holding's lots as the venue lists them. None is not one lot, and lots whose quantities do not sum to the holding's are recorded as reported. |
@@ -739,7 +734,7 @@ async def list_custodial_positions(
 | `positions` | sequence of [`CustodialPosition`](#custodialposition) | The positions on the page. A removed one is answered only to a read given `since`. |
 | `unresolved` | sequence of [`UnresolvedHolding`](#unresolvedholding) | With `include_unresolved`, on the first page. |
 | `next_cursor` | `str` | The next page's cursor, empty on the last. |
-| `as_of` | [`Watermark`](#watermark) | The point in the store's record the page was read at. |
+| `watermark` | [`Watermark`](#watermark) | The point in the store's record the page was read at. |
 
 **Errors:** `NotGranted` for an `account_id` outside the read scope, and without the `operations` role. `no handler`, `timeout` or `handler error` from the street store.
 
@@ -782,7 +777,7 @@ async def list_statements(
 |---|---|---|
 | `statements` | sequence of [`StatementRecordedEvent`](#statementrecordedevent) | The completed statements on the page. |
 | `next_cursor` | `str` | The next page's cursor, empty on the last. |
-| `as_of` | [`Watermark`](#watermark) | The point in the store's record the page was read at. |
+| `watermark` | [`Watermark`](#watermark) | The point in the store's record the page was read at. |
 
 **Errors:** `NotGranted` for an `account_id` outside the read scope, and without the `operations` role. `no handler`, `timeout` or `handler error` from the street store.
 
@@ -889,7 +884,7 @@ async def list_activities(
 |---|---|---|
 | `activities` | sequence of [`ActivityRecordedEvent`](#activityrecordedevent) | The activities on the page, each as it was announced. |
 | `next_cursor` | `str` | The next page's cursor, empty on the last. |
-| `as_of` | [`Watermark`](#watermark) | The point in the store's record the page was read at. |
+| `watermark` | [`Watermark`](#watermark) | The point in the store's record the page was read at. |
 | `history_from` | `str` | The first date the named account's source can read activity from, as its latest sync status said. Empty where the read names no account, or the source has not said. |
 | `re_resolutions` | sequence of [`ActivityReResolution`](#activityreresolution) | Every re-resolution of the activities on the page, each naming its activity and account; on a read `since` a watermark, every re-resolution recorded after it, whether or not its activity was, merged with the activities in the order recorded, the page's size counting both. The activities stay as first recorded: an activity's instrument is its latest re-resolution's. Empty where none was re-resolved. |
 
@@ -986,7 +981,7 @@ async def list_sync_statuses(
 | `page_size` | `int` | no | How many to a page: 100 when `0`, and never more than 500. |
 | `cursor` | `str` | no | The previous page's `next_cursor`, or empty for the first. |
 
-**Returns** `ListSyncStatusesResult`: `statuses`, a sequence of [`SyncStatusRecordedEvent`](#syncstatusrecordedevent), each as it was announced; `next_cursor`, empty on the last page; and `as_of`, the [`Watermark`](#watermark) it was read at.
+**Returns** `ListSyncStatusesResult`: `statuses`, a sequence of [`SyncStatusRecordedEvent`](#syncstatusrecordedevent), each as it was announced; `next_cursor`, empty on the last page; and `watermark`, the [`Watermark`](#watermark) it was read at.
 
 A sync status for an external account nobody has linked is kept with its account empty: it reaches no plugin, and the dashboard alone shows it.
 
@@ -1089,7 +1084,7 @@ async def report_missing_instrument(
 |---|---|
 | gRPC | `rpc ReportMissingInstrument(ReportMissingInstrumentParams) returns (Published)` |
 | Workflow step | W3.2, Report that a resolution missed |
-| Kind | event, on `platform.reference.event.instrument-missing` |
+| Kind | event, on `platform.reference.event.missing-instrument-detected` |
 | Role | `custody`, `data`, `connectivity` |
 | Heard by | the conductor, which asks the platform whether it already knows the instrument (W3.3) |
 
@@ -1121,21 +1116,21 @@ await role.report_missing_instrument(
 )
 ```
 
-## `read_accounts_for_linking` { #read_accounts_for_linking }
+## `list_accounts` { #list_accounts }
 
 Reads the deployment's accounts, so the plugin's own page at `admin` can offer the ones an external account may be linked to. It is read only for an admin of the plugin, the one viewing the page under Manage, and is answered each account's identity: only the accounts a deployment admin granted the plugin's instance, nothing by default (see [Accounts a plugin may link to](../concepts/accounts.md#accounts-a-plugin-may-link-to)).
 
 ```python
-async def read_accounts_for_linking(
+async def list_accounts(
     self, *, acting_for: str | None = None,
-) -> ReadAccountsForLinkingResult
+) -> ListAccountsResult
 ```
 
 | | |
 |---|---|
-| gRPC | `rpc ReadAccountsForLinking(ReadAccountsForLinkingParams) returns (ReadAccountsForLinkingResult)` |
+| gRPC | `rpc ListAccounts(ListAccountsParams) returns (ListAccountsResult)` |
 | Workflow step | W6.4, Link a plugin's external account |
-| Kind | query, on `platform.config.query.accounts` |
+| Kind | query, on `platform.config.query.list-accounts` |
 | Role | `custody` |
 | Served by | the conductor |
 
@@ -1143,7 +1138,7 @@ async def read_accounts_for_linking(
 |---|---|---|---|
 | `acting_for` | `str` or `None` | yes, by the sidecar | The `Meridian-Caller` header of the admin viewing the page, in a session opened by Manage. See [Acting for a person](#acting-for-a-person). |
 
-**Returns** `ReadAccountsForLinkingResult`:
+**Returns** `ListAccountsResult`:
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -1156,7 +1151,7 @@ Offer only open accounts. A link to a closed account is refused.
 ```python
 from meridian.plugin.v1 import operations_pb2 as ops
 
-read = await role.read_accounts_for_linking(acting_for=request.state.caller.header)
+read = await role.list_accounts(acting_for=request.state.caller.header)
 offered = [a for a in read.accounts if a.state != ops.ACCOUNT_STATE_CLOSED]
 ```
 
@@ -1395,7 +1390,7 @@ await role.record_break(
         book=meridian.BreakValue(quantity=Decimal("150")),
         street=meridian.BreakValue(quantity=Decimal("175")),
     )],
-    book_watermark=book_page.as_of,
+    book_watermark=book_page.watermark,
     street=meridian.StreetRecordRef(statement_id=statement.statement_id, as_of_date=statement.as_of_date),
     business_date=statement.as_of_date,
     candidate_causes=[meridian.BreakCause(category="unbooked_trade", none_found=True)],
@@ -1626,7 +1621,7 @@ async def list_positions(
 
 A read by business date or at a watermark takes no `since`.
 
-**Returns** `ListPositionsResult`: `positions`, a sequence of [`BookPosition`](#bookposition); `next_cursor`; and `as_of`, the [`Watermark`](#watermark) it was read at.
+**Returns** `ListPositionsResult`: `positions`, a sequence of [`BookPosition`](#bookposition); `next_cursor`; and `watermark`, the [`Watermark`](#watermark) it was read at.
 
 **Errors:** `NotGranted` for an `account_id` outside the read scope, and without one of the five roles. `handler error` from the book for a `since` beside `business_date` or `at`, or a business date that is not `YYYY-MM-DD`. `no handler` or `timeout` from the book.
 
@@ -1663,7 +1658,7 @@ async def list_breaks(
 | `since` | [`Watermark`](#watermark) or `None` | no | Only the breaks changed after it. |
 | `page_size`, `cursor` | `int`, `str` | no | As on [`list_positions`](#list_positions). |
 
-**Returns** `ListBreaksResult`: `breaks`, a sequence of [`Break`](#break); `next_cursor`; and `as_of`.
+**Returns** `ListBreaksResult`: `breaks`, a sequence of [`Break`](#break); `next_cursor`; and `watermark`.
 
 **Errors:** `NotGranted` for an `account_id` outside the read scope, and without one of the five roles. `no handler`, `timeout` or `handler error` from the book.
 
@@ -1696,7 +1691,7 @@ async def list_account_figures(
 | `at` | [`Watermark`](#watermark) or `None` | no | As the book knew them at this watermark. |
 | `page_size`, `cursor` | `int`, `str` | no | As on [`list_positions`](#list_positions). |
 
-**Returns** `ListAccountFiguresResult`: `figures`, a sequence of [`AccountFigures`](#accountfigures); `next_cursor`; and `as_of`.
+**Returns** `ListAccountFiguresResult`: `figures`, a sequence of [`AccountFigures`](#accountfigures); `next_cursor`; and `watermark`.
 
 **Errors:** `NotGranted` for an `account_id` outside the read scope, and without one of the four roles. `no handler`, `timeout` or `handler error` from the book.
 
@@ -1725,7 +1720,7 @@ async def list_account_attributes(
 | `since` | [`Watermark`](#watermark) or `None` | no | Only the attributes changed after it. |
 | `page_size`, `cursor` | `int`, `str` | no | As on [`list_positions`](#list_positions). |
 
-**Returns** `ListAccountAttributesResult`: `attributes`, a sequence of [`AccountAttributes`](#accountattributes); `next_cursor`; and `as_of`.
+**Returns** `ListAccountAttributesResult`: `attributes`, a sequence of [`AccountAttributes`](#accountattributes); `next_cursor`; and `watermark`.
 
 **Errors:** `NotGranted` for an `account_id` outside the read scope, and without one of the five roles. `no handler`, `timeout` or `handler error` from the book.
 
@@ -1759,7 +1754,7 @@ async def record_prices(
 | `want_id` | `str` | no | The [want](#decline_want) the rows answer, as heard in `ObservationsWantedEvent.want_id`; empty for rows recorded unasked. |
 | `acting_for` | `str` or `None` | no | A person's assertion, where a person asked for it. |
 
-The sidecar stamps each row's `source.instance` and `source.plugin_version`; the lake decides `recorded_at_ns`, `version`, `sequence` and `previous_sequence`. Each `Money` is resolved to its cash instrument: a token's code in `currency_code` is refused.
+The sidecar stamps each row's `source.instance_id` and `source.plugin_version`; the lake decides `recorded_at_ns`, `version`, `sequence` and `previous_sequence`. Each `Money` is resolved to its cash instrument: a token's code in `currency_code` is refused.
 
 **Returns** `RecordPricesResult`: `recorded`, the rows new; `restated`, the rows recorded as a new version of a row key already recorded with a changed value; `unchanged`, those repeating a version's values (by decimal value: 764.2 is 764.20); and the dataset's `watermark`.
 
@@ -1977,7 +1972,7 @@ async def report_missing_venue(
 |---|---|
 | gRPC | `rpc ReportMissingVenue(ReportMissingVenueParams) returns (Published)` |
 | Workflow step | W3.15, Report a venue the deployment does not hold |
-| Kind | event, on `platform.reference.event.venue-missing` |
+| Kind | event, on `platform.reference.event.missing-venue-detected` |
 | Role | `data` |
 | Heard by | the conductor, which asks the platform for the venue by its public codes, once and again only after ten minutes; and the lake, which counts the miss against the instance's datasets |
 
@@ -2016,7 +2011,7 @@ async def list_prices(
 |---|---|---|---|
 | `subjects` | sequence of [`SubjectRef`](#subjectref) | yes | 1 to 500 instruments. |
 | `kinds` | sequence of [`PriceKind`](#pricekind) | no | Which kinds, such as `["close"]`; none for every kind. |
-| `sources` | [`SourceChoice`](#sourcechoice) or `None` | no | The deployment's default (`None`, or `default=True`), `named=[...]` datasets, or `side_by_side=True`. |
+| `sources` | [`SourceChoice`](#sourcechoice) or `None` | no | The deployment's default (`None`, or `default=True`), `named_datasets=[...]`, or `side_by_side=True`. |
 | `at_ns` | `int` | no | The latest in force at this valid time; 0 for now. |
 | `business_date` | `datetime.date` or `str` | no | A daily value's business date, in each dataset's own day. |
 | `valid_from_ns`, `valid_until_ns` | `int` | no | A valid-time range, from inclusive to exclusive. |
@@ -2086,7 +2081,7 @@ async def list_trades(
 | Name | Type | Required | Meaning |
 |---|---|---|---|
 | `subjects` | sequence of [`SubjectRef`](#subjectref) | yes | 1 to 500 instruments. |
-| `sources` | [`SourceChoice`](#sourcechoice) or `None` | no | The deployment's default, `named=[...]` datasets, or `side_by_side=True`. |
+| `sources` | [`SourceChoice`](#sourcechoice) or `None` | no | The deployment's default, `named_datasets=[...]`, or `side_by_side=True`. |
 | `valid_from_ns`, `valid_until_ns` | `int` | one of the two ways | A valid-time range, from inclusive to exclusive, within one day of each dataset as it declares its day; a wider range is refused naming it. |
 | `after_watermark` | [`Watermark`](#watermark) or `None` | one of the two ways | The watermark the reader last saw: a previous answer's `watermark`, or one built from what it heard. Older than the lake keeps is answered `beyond_history`. |
 | `as_of_ns` | `int` | no | The recorded-time cut: nothing recorded after it answers. |
@@ -2291,9 +2286,9 @@ Answers the order at proposed, or for a child at released.
 | `order_type`, `limit_price`, `stop_price` | Its type, its limit and a stop's trigger, each a `Money` where given |
 | `time_in_force`, `expire_date`, `expire_time_ns` | Its time in force, and a good-till-date's date or a good-till-time's time |
 | `sleeve` | The part of the account it is for; empty for the unsleeved part |
-| `dealt_currency`, `legs` | On a pair, the dealt currency's cash instrument; legs, each an instrument, a side and a ratio. A [package](../concepts/listed-options-and-futures.md#package-orders) names no top-level instrument and 2 to 16 legs, the ratios whole and in lowest terms, at most one leg in no option or future, no leg in an expired series or one with no `INS-` record; its quantity is package units and its limit one net price per unit, positive a debit |
+| `dealt_currency_instrument_id`, `legs` | On a pair, the dealt currency's cash instrument; legs, each an instrument, a side and a ratio. A [package](../concepts/listed-options-and-futures.md#package-orders) names no top-level instrument and 2 to 16 legs, the ratios whole and in lowest terms, at most one leg in no option or future, no leg in an expired series or one with no `INS-` record; its quantity is package units and its limit one net price per unit, positive a debit |
 | `position_effect` | `open` or `close`, required on an order or a leg in an option or a future, refused on any other |
-| `quote_currency` | On a pair: the quote currency's cash instrument, the pair's second currency as quoted. One naming the order's own instrument is refused `invalid` naming it; a limit or stop in another currency, naming `limit_price` or `stop_price` |
+| `quote_currency_instrument_id` | On a pair: the quote currency's cash instrument, the pair's second currency as quoted. One naming the order's own instrument is refused `invalid` naming it; a limit or stop in another currency, naming `limit_price` or `stop_price` |
 | `allocation_instruction` | The accounts and amounts or weights it is for; none for the whole in its own account. A child carries none |
 | `execution_instructions`, `lot_relief_method`, `relieve_lot_ids`, `capacity` | The `oms`'s: the standard execution instructions, how a sale relieves lots or the lots it names, and capacity |
 | `direction`, `parties`, `decided_by` | A client's order received, the parties as delivered, and who decided it where that differs from who enters it |
@@ -2380,9 +2375,9 @@ plugins linked to it; no other role creates a placement.
 | `venue_account_code` | The code the `ems`'s map holds for the order's account at that plugin |
 | `quantity`, `limit_price`, `time_in_force` | The placement's |
 | `strategy` | A `StrategyInstruction` to work at the venue: its kind (VWAP, TWAP, POV, IS), start and end, participation, urgency and limits |
-| `destination`, `route_type`, `handling_instructions` | The destination's venue ID, the route type, and handling instructions, recorded for reporting |
+| `destination_venue_id`, `route_type`, `handling_instructions` | The destination's venue ID, the route type, and handling instructions, recorded for reporting |
 | `placement_type` | How it is executed, set once: `dma`, `algo` (which needs a `strategy`), `care`, `rfq` or `manual`; DMA, care and manual carry no strategy, and an order of type RFQ takes only RFQ placements, each refused `invalid` naming the field. Unset reads as DMA. See [Placement types](../concepts/placement-types-and-rfq-quotes.md) |
-| `counterparty_contact`, `agreed_at_ns`, `agreed_precision` | A manual placement's trade details, its evidence: the counterparty's contact, and when the trade was agreed with its precision. Its counterparty is its `destination` |
+| `counterparty_contact`, `agreed_at_ns`, `agreed_precision` | A manual placement's trade details, its evidence: the counterparty's contact, and when the trade was agreed with its precision. Its counterparty is its `destination_venue_id` |
 | `stale_reference` | A placement the `ems` sends past its reference price's ceiling, under **warn**: the book records it with the condition `PLACEMENT_CONDITION_SENT_ON_STALE_REFERENCE` |
 | `rfq_id`, `axe_id` | Carried empty |
 | `idempotency_key`, `acting_for` | As above |
@@ -2433,7 +2428,7 @@ A connectivity plugin reports an execution of a placement; the `ems` or the
 | `counterparty`, `liquidity_indicator`, `venue_id` | The counterparty where known, maker or taker, and the place of execution |
 | `uti`, `uti_generated_by`, `prior_uti`, `upi`, `given_up_to`, `trade_chain_reference`, `settlement_counterparty` | Fields recorded for reporting, as the venue states them |
 | `cross_rate_source` | On an internal cross of a [net order](../concepts/fx-netting.md), which convention set its rate: `net_street_rate` or `mid_at_netting`. A cross on an order that is no net, or one with none, is refused `invalid` naming the field |
-| `multi_leg_reporting_type`, `package_execution_id` | A package's fill: `package` for the package's own execution, which books nothing, and `leg` for each leg's, naming the package's (FIX 442). A leg's fill names its package execution, and nothing else names one |
+| `multi_leg_reporting_type`, `package_venue_execution_id` | A package's fill: `package` for the package's own execution, which books nothing, and `leg` for each leg's, naming the package's fill by its venue execution ID (FIX 442). Nothing else names one. The book sets a recorded leg's `package_execution_id` itself, and refuses a request carrying one |
 | `instrument_id`, `side`, `venue_order_id`, `venue_client_order_id` | A fill on no placement the venue originated: its instrument, side and the venue's order ID, each required on such a fill and refused `invalid` naming it without, and the venue's client order ID where sent. Recorded unmatched |
 | `raw_record`, `idempotency_key`, `acting_for` | As above |
 
@@ -2463,13 +2458,13 @@ acknowledged.
 
 The trading instructions in force, whatever the plugin's accounts: read on
 start, and after a gap with `since`, the watermark last seen, answered
-`as_of`; paged by `page_size` and `cursor`. Its `control_sequence` is the
-instructions' sequence as of `as_of`.
+`watermark`; paged by `page_size` and `cursor`. Its `control_sequence` is the
+instructions' sequence as of `watermark`.
 
 ### `list_orders` { #list_orders }
 
 The orders in the plugin's read scope (`account_id` narrows to one), as of
-now or changed `since` a watermark, answered `as_of`: `orders`,
+now or changed `since` a watermark, answered `watermark`: `orders`,
 `placements`, `executions` and `unplaced_facts`, each in its own list. A
 connectivity plugin reads only the placements naming it, and the orders
 behind them. `execution_state` (`unmatched`, `matched`,
@@ -2574,7 +2569,7 @@ next value date. See
 | Parameter | Meaning |
 |---|---|
 | `venue_account_code` | The code; the sidecar stamps the account from the `ems`'s map |
-| `pair` | The pair's two cash instruments, as the date read's spot inputs name them; refused `invalid` naming `pair` unless both are cash instruments |
+| `pair_instrument_ids` | The pair's two cash instruments, as the date read's spot inputs name them; refused `invalid` naming `pair_instrument_ids` unless both are cash instruments |
 | `from_value_date` | The value date the pending lines leave |
 | `to_value_date`, `value_date_basis` | The date [`compute_date`](#compute_date) gave for the roll's moment, and its basis (a `meridian.DateBasis`) |
 | `rolled_at_ns` | The roll's moment |
@@ -2641,7 +2636,7 @@ the actor.
 
 The bookings in the plugin's read scope: `account_id`, `since` (a
 watermark), `state`, `page_size` and `cursor`. **Returns** `bookings`, each
-with its allocations, `as_of` and `next_cursor`. A reader also hears each booking change, BookingUpdated.
+with its allocations, `watermark` and `next_cursor`. A reader also hears each booking change, BookingChanged.
 
 ### `report_give_up` { #report_give_up }
 
@@ -2680,7 +2675,7 @@ Refused `_ACTOR_REQUIRED` with no person, `_REASON_REQUIRED`.
 ### `list_alerts` { #list_alerts }
 
 The alerts in the plugin's read scope: `account_id`, `since`, `state`,
-`kind`, `page_size` and `cursor`. **Returns** `alerts`, `as_of` and
+`kind`, `page_size` and `cursor`. **Returns** `alerts`, `watermark` and
 `next_cursor`. A reader also hears each alert change, AlertChanged.
 
 ### `read_local_record_orders` { #read_local_record_orders }
@@ -2756,7 +2751,7 @@ Works out a date, one way, in core. Exactly one question:
 | Question | Inputs |
 |---|---|
 | `settlement` | `SettlementDateInputs`: an instrument and a trade date; answered by its market's rule |
-| `spot` | `SpotDateInputs`: a pair of cash instruments and a trade date, or an execution's moment (`at_ns`) through the pair's cut |
+| `spot` | `SpotDateInputs`: a pair of cash instruments (`pair_instrument_ids`) and a trade date, or an execution's moment (`at_ns`) through the pair's cut |
 | `tenor` | `TenorDateInputs`: a pair, a trade date and a `Tenor` (a count and a unit: day, week, month, year, overnight, tom-next, spot-next) |
 | `roll` | `RollInputs`: a date, a convention and a set of calendars |
 | `business_day` | `BusinessDayInputs`: a date and a set of calendars |
@@ -3399,7 +3394,7 @@ These also change operations listed above:
 [`propose_order`](#propose_order) takes a package's legs with their
 `position_effect`, and an order's own; [`report_execution`](#report_execution)
 a package's fill and each leg's, linked (`multi_leg_reporting_type`,
-`package_execution_id`); [`record_trades`](#record_trades) a trade's
+`package_venue_execution_id`); [`record_trades`](#record_trades) a trade's
 `quote_at_trade`; [`list_trades`](#list_trades) and
 [`list_quotes`](#list_quotes) a chain's rows, only when asked for by
 `series_keys` or `all_series`; every row's envelope its `series_key`, and
@@ -3666,7 +3661,7 @@ async def list_lifecycle_events(
 | `since` | A watermark: events whose last change is after it |
 | `page_size`, `cursor` | Up to 500 a page, 100 when 0; the `next_cursor` of the page before |
 
-**Returns** `ListLifecycleEventsResult`: `events`, each with its state; `as_of`, the head of each partition the read saw; and `next_cursor`. `meridian.helpers.lifecycle.read_events` reads every page.
+**Returns** `ListLifecycleEventsResult`: `events`, each with its state; `watermark`, the head of each partition the read saw; and `next_cursor`. `meridian.helpers.lifecycle.read_events` reads every page.
 
 
 ### `resolve_company` { #resolve_company }
@@ -4334,7 +4329,8 @@ One account a connection reaches, as the custodian presents it.
 |---|---|---|
 | `external_account_id` | `str` | Stable: the plugin makes it so where the venue does not. It is the `external_account_id` the account's rows name. A handle the venue wants on each call stays inside the plugin. |
 | `name` | `str` | The custodian's own name for it, as a person there would recognise it. |
-| `venue_account_type` | `str` | The venue's own word for the kind of account, verbatim and for display only. Deprecated for the account kind, and the venue's word as reported where it does not convert. |
+| `account_kind` | `AccountKind`, `str` or `None` | `cash`, `margin` or `retirement`, the venue's type converted; `None` where it converts to none. |
+| `account_kind_as_reported` | `AsReported` or `None` | The venue's own type where it converts to no kind: `meridian.edge.as_reported(scheme, code, text)`. See [Keep what your custody plugin converts](../how-to/keep-what-the-edge-converts.md#say-how-you-came-by-what-the-vendor-did-not-send). |
 
 ### `AssetClass` { #assetclass }
 
@@ -4566,7 +4562,7 @@ A sync status the street store heard and kept (W2.13), and each item of [`list_s
 
 ### `Watermark` { #watermark }
 
-A point in a store's record: `partitions`, each a `partition` and its `sequence`. A read answers the one it was read at, as `as_of`, and takes one, as `since`, to answer what changed after it. A plugin passes back what a read answered, and reads nothing into it.
+A point in a store's record: `partitions`, each a `partition` and its `sequence`. A read answers the one it was read at, as `watermark`, and takes one, as `since`, to answer what changed after it. A plugin passes back what a read answered, and reads nothing into it.
 
 ### `AccountRecord` { #accountrecord }
 
@@ -4597,7 +4593,7 @@ An instrument's record, as [`resolve_instrument`](#resolve_instrument) answers i
 | `listing_venue_id` | `str` | The [venue](../concepts/venues.md) it is listed on, a venue master ID (`VEN-`), a segment's venue where the listing is on one; empty where it is listed on none or its venue is not yet known. |
 | `description` | `str` | Its name. |
 | `lifecycle_state` | `InstrumentLifecycleState` | `DEFINE` (its attributes may be incomplete), `ACTIVE` or `DECOMMISSIONED`. |
-| `version`, `valid_from_ns`, `record_time_ns` | `int` | The record's version, when its mapping became true, and when the store recorded it. |
+| `version`, `valid_from_ns`, `recorded_at_ns` | `int` | The record's version, when its mapping became true, and when the store recorded it. |
 | `instrument_type` | `InstrumentType` | Its type within its class, where known: `INSTRUMENT_TYPE_MONEY_MARKET_FUND` or `INSTRUMENT_TYPE_BINARY_EVENT_CONTRACT`. |
 | `binary_event_contract` | `BinaryEventContract` | A [binary event contract](../concepts/instruments.md#binary-event-contracts)'s `payout`, a `Money` naming its cash instrument, and `closes_at_ns`, when trading closes (0 where none is stated). Unset for any other type. |
 
@@ -4670,7 +4666,7 @@ What a journal entry records.
 | `entry_id` | `str` | Minted by the book. |
 | `kind` | `str` | `opening-balance`, `placeholder-moved`, `figures-recorded`, `break-recorded`, `break-handled`, `break-resolved`, `break-closed`, `adjustment`, `reversal`, `attribute-set` or `encumbrances-recorded`: an open list, which a reader takes as data. |
 | `actor` | `Actor` | Who made it, set by the book from what the sidecar stamped: `person`, with the person's `subject`, or `system`, with the `instance_id` of the plugin that reported a finding as itself, empty for the book's own act; or `service_account`, with the service account's `subject` (its `SA-` ID) and its `owner_subject` when it acted. |
-| `event_time_ns`, `received_at_ns` | `int` | The time on the message that caused it, and when the book received it. When it committed is its cause's `committed_at_ns`. |
+| `published_at_ns`, `received_at_ns` | `int` | The time on the message that caused it, and when the book received it. When it committed is its cause's `committed_at_ns`. |
 | `effective_date` | `str` | The ISO 8601 business date it stands for. |
 | `control_sequence` | `int` | The control partition's sequence in force. |
 | `reference_versions` | sequence of `ReferenceVersion` | Each instrument it names, with the version of its record in force when it was recorded. |
@@ -5009,11 +5005,11 @@ Where a row came from.
 |---|---|
 | `dataset` | The dataset's ID, the instance, a colon and its key, `alpaca-1:daily`; one the instance's catalogue declares. |
 | `venue_id` | The [venue](../concepts/venues.md) it originated on, a venue master ID; empty for the consolidated view, or a venue not yet held, whose code is then in `unconverted`. |
-| `instance`, `plugin_version` | Stamped by the sidecar. |
+| `instance_id`, `plugin_version` | Stamped by the sidecar. |
 
 ### `SourceChoice` { #sourcechoice }
 
-Which sources a read takes, one of: `default=True` (or no choice), the deployment's source priority, falling through where one is silent, not covering or not entitled; `named`, the datasets named; `side_by_side=True`, every entitled dataset, each its own row.
+Which sources a read takes, one of: `default=True` (or no choice), the deployment's source priority, falling through where one is silent, not covering or not entitled; `named_datasets`, the datasets named; `side_by_side=True`, every entitled dataset, each its own row.
 
 ### `PriceKind` { #pricekind }
 
@@ -5047,7 +5043,7 @@ In a string, spelled as its name without `UNANSWERED_REASON_`, in lower case.
 
 ### `DatasetRef` { #datasetref }
 
-A dataset as a lake answer names it, once: `dataset`, `instance`, `vendor`, `aggregator`, and its catalogue entry as declared, `declaration` ([`DatasetDeclaration`](../boundaries/sidecar.md#meridian.v1.DatasetDeclaration)); and `unconverted_count` and `miss_count`, the values its plugin left unconverted and the identifiers and venues it reported missing; and `closed_day_count` and `outside_coverage_count`, its daily rows flagged on a closed day of its calendar, and those outside the calendar's coverage, counted apart. `declared_delay_ns`, the delay its catalogue declares (0 for real time); `stale_after_ns`, its plugin admin's `stale_after` for it from the **Dataset thresholds** setting (0 for none); and in a listing, `liveness`, the latest `DatasetLiveness` the lake keeps per venue.
+A dataset as a lake answer names it, once: `dataset`, `instance_id`, `vendor`, `aggregator`, and its catalogue entry as declared, `declaration` ([`DatasetDeclaration`](../boundaries/sidecar.md#meridian.v1.DatasetDeclaration)); and `unconverted_count` and `miss_count`, the values its plugin left unconverted and the identifiers and venues it reported missing; and `closed_day_count` and `outside_coverage_count`, its daily rows flagged on a closed day of its calendar, and those outside the calendar's coverage, counted apart. `declared_delay_ns`, the delay its catalogue declares (0 for real time); `stale_after_ns`, its plugin admin's `stale_after` for it from the **Dataset thresholds** setting (0 for none); and in a listing, `liveness`, the latest `DatasetLiveness` the lake keeps per venue.
 
 ### `Outcome` { #outcome-type }
 
@@ -5077,13 +5073,13 @@ An event group at one version, as
 | `member_instrument_ids` | The members, sorted |
 | `mutually_exclusive`, `exhaustive` | Each an `EventGroupFlag`: `EVENT_GROUP_FLAG_TRUE`, `_FALSE` or `_NOT_STATED` |
 | `series_id` | The venue's series, or empty |
-| `version`, `valid_from_ns`, `record_time_ns` | Its version, when it took effect and when it was kept |
+| `version`, `valid_from_ns`, `recorded_at_ns` | Its version, when it took effect and when it was kept |
 | `provisional` | True for the deployment's own `LCL-` group |
 | `sequence` | Its place in the store's sequence of event groups, which `after_sequence` reads after |
 
 ### `VenueRecord` { #venuerecord }
 
-A venue as the deployment holds it, from the platform's venue master: `venue_id` (`VEN-`), `name`, `country_code`, `kind` (`VenueKind`: `exchange`, `alternative_trading_system`, `crypto_exchange`, `dealer_network`, `reporting_facility`), `identifiers` (its MIC under `iso10383` and vendors' codes as `symbol`, each dated), `operating_venue_id`, `time_zone`, `lifecycle_state`, `version`, `valid_from_ns` and `record_time_ns`. See [Venues](../concepts/venues.md).
+A venue as the deployment holds it, from the platform's venue master: `venue_id` (`VEN-`), `name`, `country_code`, `kind` (`VenueKind`: `exchange`, `alternative_trading_system`, `crypto_exchange`, `dealer_network`, `reporting_facility`), `identifiers` (its MIC under `iso10383` and vendors' codes as `symbol`, each dated), `operating_venue_id`, `time_zone`, `lifecycle_state`, `version`, `valid_from_ns` and `recorded_at_ns`. See [Venues](../concepts/venues.md).
 
 ## The gRPC service
 
@@ -5100,7 +5096,7 @@ service PluginOperations {
   rpc ResolveIdentifier(ResolveIdentifierParams) returns (ResolveIdentifierResult);
   rpc ReportMissingInstrument(ReportMissingInstrumentParams) returns (Published);
   rpc LinkExternalAccount(LinkExternalAccountParams) returns (LinkExternalAccountResult);
-  rpc ReadAccountsForLinking(ReadAccountsForLinkingParams) returns (ReadAccountsForLinkingResult);
+  rpc ListAccounts(ListAccountsParams) returns (ListAccountsResult);
   rpc ResolveInstrument(ResolveInstrumentParams) returns (ResolveInstrumentResult);
   rpc RecordOpeningBalance(RecordOpeningBalanceParams) returns (RecordOpeningBalanceResult);
   rpc RecordBreak(RecordBreakParams) returns (RecordBreakResult);

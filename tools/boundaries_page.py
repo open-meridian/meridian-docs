@@ -57,19 +57,26 @@ TYPED_OPERATIONS = "api/typed-operations.md"
 SDK = "api/python-sdk.md"
 
 # The SDK section that makes each call every plugin makes, whatever its roles.
-# A new call fails the build here until it is given its section.
+# A new call fails the build here until it is given its section, or None where
+# neither the SDK nor the sidecar offers it, which leaves it off the site.
 EVERY_PLUGIN_SECTIONS = {
     "Register": "connect",
     "Heartbeat": "report",
     "Leave": "leave",
     "WatchSettings": "settings",
-    "PluginAccess": "access",
+    "ReadPluginAccess": "access",
     "WatchAccountScope": "account_scope",
     "FileTicket": "file_ticket",
-    "FiledTickets": "filed_tickets",
+    "ListFiledTickets": "filed_tickets",
     "RecordMove": "the-archive",
     "ReadPreparedCall": "prepared",
     "CallAsServiceAccount": "runs_as",
+    "ReadKeptState": None,
+    "WriteKeptState": None,
+    "DeleteKeptState": None,
+    "ListKeptState": None,
+    "Now": None,
+    "IssueAgentToken": None,
     "SetOwnSettings": "own_settings",
 }
 
@@ -314,6 +321,11 @@ def every_plugin_target(call: dict) -> tuple[str, str, str]:
     return SDK, EVERY_PLUGIN_SECTIONS[call["name"]], call["name"]
 
 
+def every_plugin_offered(roles: dict) -> list[dict]:
+    """The calls every plugin makes that the SDK offers: those the site lists."""
+    return [call for call in roles["every_plugin"] if every_plugin_target(call)[1] is not None]
+
+
 def relative(page: str, anchor: str = "") -> str:
     """A link from the roles page, in concepts/, to another page of the site."""
     link = "../" + page
@@ -445,7 +457,7 @@ def roles_page(roles: dict, vendored: dict) -> str:
 
     add("## What every plugin does { #every-plugin }\n")
     add("Whatever its roles, every plugin makes these calls to its sidecar, through the SDK:\n")
-    for call in roles["every_plugin"]:
+    for call in every_plugin_offered(roles):
         page, anchor, shown = every_plugin_target(call)
         title = f": {call['title']}" if call["title"] != shown else ""
         add(f"- [`{shown}`]({relative(page, anchor)}), {call['step']}{title}")
@@ -554,7 +566,7 @@ def index_entries(roles: dict, vendored: dict, site_url: str, directory_urls: bo
 
     sections["What every plugin does"] = [
         (shown, at(page, anchor), f"{call['step']} {call['title']}, through the SDK")
-        for call in roles["every_plugin"]
+        for call in every_plugin_offered(roles)
         for page, anchor, shown in [every_plugin_target(call)]
     ]
     sections["Building a plugin"] = [(title, at(page), description) for page, title, description in GUIDES]
@@ -892,7 +904,7 @@ def check_index(text: str, site_dir: Path, site_url: str, roles: dict,
     for op in roles["operations"]:
         p, anchor, shown = operation_target(op)
         must_link(url(base, p, anchor, directory_urls=directory_urls), f"the operation {op['name']}")
-    for call in roles["every_plugin"]:
+    for call in every_plugin_offered(roles):
         p, anchor, shown = every_plugin_target(call)
         must_link(url(base, p, anchor, directory_urls=directory_urls), f"{call['name']}, which every plugin makes")
     for p, title, _ in GUIDES + SETUPS:

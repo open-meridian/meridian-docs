@@ -53,6 +53,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.AcceptExecutionReply",
@@ -94,11 +102,22 @@
         "REFUSAL_REASON_ACTOR_REQUIRED",
         "REFUSAL_REASON_AGENT_LIVE_ORDER",
         "REFUSAL_REASON_CLAIMED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
         "REFUSAL_REASON_EXECUTIONS_DIFFER",
         "REFUSAL_REASON_EXECUTION_STATE",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
         "REFUSAL_REASON_LOCAL_RECORD_NOT_ALLOWED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_ORDER_STATE",
-        "REFUSAL_REASON_QUANTITY_EXCEEDS_ORDER"
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_QUANTITY_EXCEEDS_ORDER",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.accept_execution"
@@ -250,6 +269,14 @@
           "required": true,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.AlertReply",
@@ -273,7 +300,18 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.acknowledge_alert"
@@ -292,7 +330,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.AcknowledgeFlagRequest",
+      "message": "meridian.v1.AcknowledgeOrderConditionRequest",
       "parameters": [
         {
           "name": "order_id",
@@ -364,7 +402,18 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
-        "REFUSAL_REASON_ORDER_STATE"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.acknowledge_flag"
@@ -571,7 +620,7 @@
         ]
       },
       "stability": "preview",
-      "message": "meridian.v1.PriceBatchReply",
+      "message": "meridian.v1.AnswerPriceBatchRequest",
       "parameters": [
         {
           "name": "batch_id",
@@ -617,7 +666,10 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_OVERLOADED"
+      ],
       "methods": {
         "python": "Operations.answer_price_batch"
       }
@@ -705,6 +757,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.BookingReply",
@@ -738,19 +798,31 @@
         "REFUSAL_REASON_ACCOUNT_NOT_INSTRUCTED",
         "REFUSAL_REASON_ACTOR_REQUIRED",
         "REFUSAL_REASON_BOOKING_UNBALANCED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_ENTRY_UNBALANCED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_ORDER_STATE",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.book_order"
       }
     },
     {
-      "name": "BookingUpdated",
+      "name": "BookingChanged",
       "step": "W11.30",
       "title": "Journal each booking act, and publish what changed",
       "kind": "event",
-      "topic": "platform.book.event.booking-updated",
+      "topic": "platform.book.event.booking-changed",
       "roles": {
         "hears": [
           "compliance",
@@ -761,7 +833,7 @@
         ]
       },
       "stability": "preview",
-      "message": "meridian.v1.BookingUpdatedEvent",
+      "message": "meridian.v1.BookingChangedEvent",
       "parameters": [
         {
           "name": "booking",
@@ -800,7 +872,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.booking_updated"
+        "python": "Operations.booking_changed"
       }
     },
     {
@@ -970,7 +1042,18 @@
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
         "REFUSAL_REASON_BREAK_STATE",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.close_breaks_as_cleared"
@@ -1087,7 +1170,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.compute_date"
       }
@@ -1177,6 +1266,14 @@
           "required": true,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.BookingReply",
@@ -1210,8 +1307,21 @@
         "REFUSAL_REASON_ACCOUNT_NOT_INSTRUCTED",
         "REFUSAL_REASON_ACTOR_REQUIRED",
         "REFUSAL_REASON_BOOKING_UNBALANCED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_ENTRY_UNBALANCED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_LOTS_UNBALANCED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_ORDER_STATE",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.correct_booking"
@@ -1294,7 +1404,7 @@
           "bounds": {}
         },
         {
-          "name": "destination",
+          "name": "destination_venue_id",
           "type": "string",
           "repeated": false,
           "required": false,
@@ -1426,28 +1536,44 @@
         }
       ],
       "refusals": [
+        "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_AGENTS_MAY_NOT",
         "REFUSAL_REASON_AGENT_LIVE_ORDER",
         "REFUSAL_REASON_CLAIMED",
         "REFUSAL_REASON_CONNECTIVITY_NOT_ALLOWED",
-        "REFUSAL_REASON_ORDER_STATE"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_MAKER_IS_CHECKER",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SECOND_PAIR_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_TRADING_INSTRUCTION"
       ],
       "methods": {
         "python": "Operations.create_placement"
       }
     },
     {
-      "name": "CustodialPositionUpdated",
+      "name": "CustodialPositionChanged",
       "step": "W2.6",
       "title": "Publish custodial position updates",
       "kind": "event",
-      "topic": "platform.street.event.custodial-position-updated",
+      "topic": "platform.street.event.custodial-position-changed",
       "roles": {
         "hears": [
           "operations"
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.CustodialPositionUpdatedEvent",
+      "message": "meridian.v1.CustodialPositionChangedEvent",
       "parameters": [
         {
           "name": "position",
@@ -1500,7 +1626,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.custodial_position_updated"
+        "python": "Operations.custodial_position_changed"
       }
     },
     {
@@ -1588,7 +1714,20 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_MAKER_IS_CHECKER",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.decide_approval"
@@ -1640,17 +1779,26 @@
       ],
       "result": "meridian.v1.DeclineWantReply",
       "result_fields": [],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.decline_want"
       }
     },
     {
-      "name": "DerivedSeriesUpdated",
+      "name": "DerivedSeriesChanged",
       "step": "W12.4",
       "title": "Finish a job later, and read its answer",
       "kind": "event",
-      "topic": "platform.analytics.event.derived-series-updated",
+      "topic": "platform.analytics.event.derived-series-changed",
       "roles": {
         "hears": [
           "compliance",
@@ -1660,7 +1808,7 @@
         ]
       },
       "stability": "preview",
-      "message": "meridian.v1.DerivedSeriesUpdatedEvent",
+      "message": "meridian.v1.DerivedSeriesChangedEvent",
       "parameters": [
         {
           "name": "job_id",
@@ -1730,7 +1878,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.derived_series_updated"
+        "python": "Operations.derived_series_changed"
       }
     },
     {
@@ -1775,6 +1923,14 @@
           "required": false,
           "required_unless": "the reason is other than DK_REASON_OTHER",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.DontKnowExecutionReply",
@@ -1798,7 +1954,18 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
-        "REFUSAL_REASON_EXECUTION_STATE"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_EXECUTION_STATE",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.dont_know_execution"
@@ -1912,7 +2079,7 @@
           "bounds": {}
         },
         {
-          "name": "record_time_ns",
+          "name": "recorded_at_ns",
           "type": "int64",
           "repeated": false,
           "required": false,
@@ -2097,6 +2264,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.BookingReply",
@@ -2128,7 +2303,20 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
-        "REFUSAL_REASON_ORDER_STATE"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_ENTRY_UNBALANCED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_LOTS_UNBALANCED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.hand_off_booking"
@@ -2251,7 +2439,18 @@
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
         "REFUSAL_REASON_BREAK_STATE",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.handle_break"
@@ -2497,7 +2696,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {}
     },
     {
@@ -2578,7 +2784,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -2586,7 +2792,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_account_attributes"
       }
@@ -2698,7 +2910,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -2706,9 +2918,52 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_account_figures"
+      }
+    },
+    {
+      "name": "ListAccounts",
+      "step": "W6.4",
+      "title": "Link a plugin's external account",
+      "kind": "query",
+      "topic": "platform.config.query.list-accounts",
+      "roles": {
+        "reads": [
+          "custody"
+        ]
+      },
+      "stability": "stable",
+      "message": "meridian.v1.ListAccountsRequest",
+      "parameters": [],
+      "result": "meridian.v1.Accounts",
+      "result_fields": [
+        {
+          "name": "accounts",
+          "type": "repeated message AccountRecord",
+          "repeated": true,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        }
+      ],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
+      "methods": {
+        "python": "Operations.list_accounts"
       }
     },
     {
@@ -2799,7 +3054,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -2823,7 +3078,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_activities"
       }
@@ -2911,7 +3172,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -2927,7 +3188,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_alerts"
       }
@@ -3084,7 +3351,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_bars"
       }
@@ -3165,7 +3439,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -3181,7 +3455,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_bookings"
       }
@@ -3270,7 +3550,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -3278,7 +3558,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_breaks"
       }
@@ -3434,7 +3720,15 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_BEFORE_RETENTION",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_corporate_actions"
       }
@@ -3527,7 +3821,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -3535,7 +3829,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_custodial_positions"
       }
@@ -3586,7 +3886,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_datasets"
       }
@@ -3657,7 +3963,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_derived_series"
       }
@@ -3770,7 +4083,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_event_groups"
       }
@@ -3890,7 +4209,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_execution_costs"
       }
@@ -3980,7 +4305,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_expirations"
       }
@@ -4122,7 +4453,15 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_BEFORE_RETENTION",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_factors"
       }
@@ -4278,7 +4617,15 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_BEFORE_RETENTION",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_filings"
       }
@@ -4328,7 +4675,10 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_OVERLOADED"
+      ],
       "methods": {
         "python": "Operations.list_finished_jobs"
       }
@@ -4484,7 +4834,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_holdings"
       }
@@ -4588,7 +4945,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -4604,7 +4961,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_lifecycle_events"
       }
@@ -4675,7 +5039,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -4691,7 +5055,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_locates"
       }
@@ -4724,7 +5094,10 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_OVERLOADED"
+      ],
       "methods": {
         "python": "Operations.list_measure_definitions"
       }
@@ -4807,7 +5180,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -4847,7 +5220,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_orders"
       }
@@ -4919,7 +5298,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_BEFORE_RETENTION",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_outcomes"
       }
@@ -5016,7 +5402,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -5024,7 +5410,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_positions"
       }
@@ -5071,7 +5463,10 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_OVERLOADED"
+      ],
       "methods": {
         "python": "Operations.list_price_batches"
       }
@@ -5229,7 +5624,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_prices"
       }
@@ -5418,7 +5820,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_quotes"
       }
@@ -5591,7 +6000,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_rates"
       }
@@ -5739,7 +6155,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_rating_actions"
       }
@@ -5799,7 +6222,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_replacements"
       }
@@ -5947,7 +6376,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_reported_facts"
       }
@@ -5997,7 +6433,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_scenarios"
       }
@@ -6164,7 +6606,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_series"
       }
@@ -6201,7 +6649,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_source_priorities"
       }
@@ -6286,7 +6740,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -6294,7 +6748,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_statements"
       }
@@ -6492,7 +6952,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_statistics"
       }
@@ -6569,7 +7036,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -6577,7 +7044,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_sync_statuses"
       }
@@ -6629,7 +7102,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_templates"
       }
@@ -6827,7 +7306,15 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_BEFORE_RETENTION",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.list_trades"
       }
@@ -6900,7 +7387,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -6914,9 +7401,23 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "restore_pause",
+          "type": "message RestorePause",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.list_trading_instructions"
       }
@@ -6956,11 +7457,11 @@
       }
     },
     {
-      "name": "LocateUpdated",
+      "name": "LocateChanged",
       "step": "W11.18",
       "title": "Record a locate and the prime's answer",
       "kind": "event",
-      "topic": "platform.book.event.locate-updated",
+      "topic": "platform.book.event.locate-changed",
       "roles": {
         "hears": [
           "compliance",
@@ -6969,7 +7470,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.LocateUpdatedEvent",
+      "message": "meridian.v1.LocateChangedEvent",
       "parameters": [
         {
           "name": "locate",
@@ -7008,7 +7509,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.locate_updated"
+        "python": "Operations.locate_changed"
       }
     },
     {
@@ -7079,7 +7580,13 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACCOUNT_NOT_LINKABLE",
-        "REFUSAL_REASON_CONNECTIVITY_NOT_ALLOWED"
+        "REFUSAL_REASON_CONNECTIVITY_NOT_ALLOWED",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
       ],
       "methods": {
         "python": "Operations.map_venue_account"
@@ -7295,17 +7802,24 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.offer_template_fields"
       }
     },
     {
-      "name": "OrderUpdated",
+      "name": "OrderChanged",
       "step": "W11.13",
       "title": "Journal each act, and publish what changed",
       "kind": "event",
-      "topic": "platform.book.event.order-updated",
+      "topic": "platform.book.event.order-changed",
       "roles": {
         "hears": [
           "compliance",
@@ -7317,7 +7831,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.OrderUpdatedEvent",
+      "message": "meridian.v1.OrderChangedEvent",
       "parameters": [
         {
           "name": "order",
@@ -7364,7 +7878,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.order_updated"
+        "python": "Operations.order_changed"
       }
     },
     {
@@ -7484,19 +7998,36 @@
         }
       ],
       "refusals": [
+        "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_AGENTS_MAY_NOT",
         "REFUSAL_REASON_AGENT_LIVE_ORDER",
-        "REFUSAL_REASON_ORDER_STATE"
+        "REFUSAL_REASON_CLAIMED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_MAKER_IS_CHECKER",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SECOND_PAIR_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_TRADING_INSTRUCTION"
       ],
       "methods": {
         "python": "Operations.pick_placement_quote"
       }
     },
     {
-      "name": "PlacementUpdated",
+      "name": "PlacementChanged",
       "step": "W11.13",
       "title": "Journal each act, and publish what changed",
       "kind": "event",
-      "topic": "platform.book.event.placement-updated",
+      "topic": "platform.book.event.placement-changed",
       "roles": {
         "hears": [
           "compliance",
@@ -7506,7 +8037,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.PlacementUpdatedEvent",
+      "message": "meridian.v1.PlacementChangedEvent",
       "parameters": [
         {
           "name": "placement",
@@ -7553,7 +8084,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.placement_updated"
+        "python": "Operations.placement_changed"
       }
     },
     {
@@ -7633,7 +8164,7 @@
       "step": "W12.3",
       "title": "Price a batch",
       "kind": "event",
-      "topic": "platform.analytics.event.price-batch",
+      "topic": "platform.analytics.event.price-batch-requested",
       "roles": {
         "hears": [
           "pricing"
@@ -7773,6 +8304,14 @@
               500
             ]
           }
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.ProposeLifecycleEventsReply",
@@ -7786,7 +8325,20 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_NO_OPENING_BALANCE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.propose_lifecycle_events"
       }
@@ -7886,7 +8438,7 @@
           "bounds": {}
         },
         {
-          "name": "dealt_currency",
+          "name": "dealt_currency_instrument_id",
           "type": "string",
           "repeated": false,
           "required": false,
@@ -8086,7 +8638,7 @@
           "bounds": {}
         },
         {
-          "name": "quote_currency",
+          "name": "quote_currency_instrument_id",
           "type": "string",
           "repeated": false,
           "required": false,
@@ -8201,10 +8753,21 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_CLAIMED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
         "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
         "REFUSAL_REASON_INCOMPLETE",
         "REFUSAL_REASON_LOCAL_RECORD_NOT_ALLOWED",
-        "REFUSAL_REASON_ORDER_STATE"
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REFERENCE_UNAVAILABLE",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.propose_order"
@@ -8412,7 +8975,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_TOO_WIDE"
+      ],
       "methods": {
         "python": "Operations.query_lake"
       }
@@ -8493,6 +9063,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.AlertReply",
@@ -8515,8 +9093,18 @@
         }
       ],
       "refusals": [
-        "REFUSAL_REASON_ACTOR_REQUIRED",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.raise_alert"
@@ -8650,39 +9238,16 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.re_resolve_activity"
-      }
-    },
-    {
-      "name": "ReadAccountsForLinking",
-      "step": "W6.4",
-      "title": "Link a plugin's external account",
-      "kind": "query",
-      "topic": "platform.config.query.accounts",
-      "roles": {
-        "reads": [
-          "custody"
-        ]
-      },
-      "stability": "stable",
-      "message": "meridian.v1.AccountsRequest",
-      "parameters": [],
-      "result": "meridian.v1.Accounts",
-      "result_fields": [
-        {
-          "name": "accounts",
-          "type": "repeated message AccountRecord",
-          "repeated": true,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        }
-      ],
-      "refusals": [],
-      "methods": {
-        "python": "Operations.read_accounts_for_linking"
       }
     },
     {
@@ -8713,7 +9278,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.read_agent_orders_demo_only"
       }
@@ -8845,7 +9416,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.read_calendar"
       }
@@ -8949,7 +9526,10 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_OVERLOADED"
+      ],
       "methods": {
         "python": "Operations.read_job_answer"
       }
@@ -8990,7 +9570,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.read_local_record_orders"
       }
@@ -9000,7 +9586,7 @@
       "step": "W11.17",
       "title": "Read orders, and an order's history",
       "kind": "query",
-      "topic": "platform.book.query.order-history",
+      "topic": "platform.book.query.read-order-history",
       "roles": {
         "reads": [
           "compliance",
@@ -9010,7 +9596,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.OrderHistoryRequest",
+      "message": "meridian.v1.ReadOrderHistoryRequest",
       "parameters": [
         {
           "name": "account_id",
@@ -9051,7 +9637,7 @@
           "bounds": {}
         }
       ],
-      "result": "meridian.v1.OrderHistoryReply",
+      "result": "meridian.v1.ReadOrderHistoryReply",
       "result_fields": [
         {
           "name": "entries",
@@ -9070,7 +9656,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.read_order_history"
       }
@@ -9116,7 +9708,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.read_stale_reference_actions_permitted"
       }
@@ -9176,7 +9774,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.read_template"
       }
@@ -9186,7 +9790,7 @@
       "step": "W11.20",
       "title": "Publish the venue's catalogue",
       "kind": "query",
-      "topic": "platform.config.query.venue-catalogue",
+      "topic": "platform.config.query.read-venue-catalogue",
       "roles": {
         "reads": [
           "ems",
@@ -9224,7 +9828,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.read_venue_catalogue"
       }
@@ -9336,7 +9946,18 @@
         }
       ],
       "refusals": [
-        "REFUSAL_REASON_NO_OPENING_BALANCE"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_NO_OPENING_BALANCE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.record_account_figures"
@@ -9408,7 +10029,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.record_activity"
       }
@@ -9482,9 +10110,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_bars"
       }
@@ -9653,7 +10299,18 @@
       ],
       "refusals": [
         "REFUSAL_REASON_BREAK_STATE",
-        "REFUSAL_REASON_NO_OPENING_BALANCE"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_NO_OPENING_BALANCE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.record_break"
@@ -9765,7 +10422,21 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_check"
       }
@@ -9839,9 +10510,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_corporate_actions"
       }
@@ -9908,9 +10597,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_derived_series"
       }
@@ -10022,7 +10729,18 @@
         }
       ],
       "refusals": [
-        "REFUSAL_REASON_NO_OPENING_BALANCE"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_NO_OPENING_BALANCE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.record_encumbrances"
@@ -10097,9 +10815,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_factors"
       }
@@ -10173,9 +10909,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_filings"
       }
@@ -10277,22 +11031,6 @@
               18
             ]
           }
-        },
-        {
-          "name": "currency_assumed",
-          "type": "bool",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
-          "name": "also_counted_in_cash",
-          "type": "bool",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
         },
         {
           "name": "cost_basis",
@@ -10432,7 +11170,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.record_holding"
       }
@@ -10506,9 +11251,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_holdings"
       }
@@ -10582,9 +11345,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_holdings_reports"
       }
@@ -10594,7 +11375,7 @@
       "step": "W2.2",
       "title": "Open a holdings statement",
       "kind": "command",
-      "topic": "platform.street.command.record-statement",
+      "topic": "platform.street.command.record-holdings-statement",
       "roles": {
         "publishes": [
           "custody"
@@ -10638,38 +11419,6 @@
         {
           "name": "expected_rows",
           "type": "int32",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
-          "name": "buying_power",
-          "type": "Money",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
-          "name": "margin_requirement",
-          "type": "Money",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
-          "name": "maintenance_excess",
-          "type": "Money",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
-          "name": "currency_assumed",
-          "type": "bool",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -10756,7 +11505,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.record_holdings_statement"
       }
@@ -10809,7 +11565,20 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_NO_OPENING_BALANCE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_lifecycle_event"
       }
@@ -10851,9 +11620,33 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "watermark",
+          "type": "message Watermark",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.record_liveness"
       }
@@ -10970,7 +11763,19 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_locate"
       }
@@ -11043,7 +11848,19 @@
         }
       ],
       "refusals": [
-        "REFUSAL_REASON_ORDER_STATE"
+        "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.record_locate_use"
@@ -11173,12 +11990,21 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
         "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
         "REFUSAL_REASON_INCOMPLETE",
         "REFUSAL_REASON_LOTS_UNBALANCED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OPENING_BALANCE_RECORDED",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_REASON_REQUIRED",
-        "REFUSAL_REASON_REFERENCE_UNAVAILABLE"
+        "REFUSAL_REASON_REFERENCE_UNAVAILABLE",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.record_opening_balance"
@@ -11330,8 +12156,19 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
         "REFUSAL_REASON_IDENTIFIER_IN_USE",
-        "REFUSAL_REASON_INCOMPLETE"
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REFERENCE_UNAVAILABLE",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.record_order"
@@ -11398,9 +12235,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_outcomes"
       }
@@ -11474,9 +12329,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_prices"
       }
@@ -11518,9 +12391,33 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "watermark",
+          "type": "message Watermark",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.record_quality_assessments"
       }
@@ -11594,9 +12491,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_quotes"
       }
@@ -11670,9 +12585,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_rates"
       }
@@ -11746,9 +12679,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_rating_actions"
       }
@@ -11822,9 +12773,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_reported_facts"
       }
@@ -11890,9 +12859,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_scenarios"
       }
@@ -11966,9 +12953,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_series"
       }
@@ -11990,6 +12995,14 @@
         {
           "name": "sleeve_cross",
           "type": "message SleeveCross",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -12017,8 +13030,20 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_ENTRY_UNBALANCED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_ORDER_STATE",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.record_sleeve_cross"
@@ -12093,9 +13118,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_statistics"
       }
@@ -12169,9 +13212,27 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_RATE_LIMITED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.record_trades"
       }
@@ -12210,6 +13271,14 @@
               2000
             ]
           }
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.ReleaseLifecycleEventReply",
@@ -12224,7 +13293,18 @@
         }
       ],
       "refusals": [
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.release_lifecycle_event"
@@ -12297,10 +13377,26 @@
         }
       ],
       "refusals": [
+        "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_AGENTS_MAY_NOT",
         "REFUSAL_REASON_ALLOCATION_UNBALANCED",
         "REFUSAL_REASON_APPROVAL_REQUIRED",
         "REFUSAL_REASON_CHECK_BLOCKS",
-        "REFUSAL_REASON_ORDER_STATE"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_MAKER_IS_CHECKER",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SECOND_PAIR_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_TRADING_INSTRUCTION"
       ],
       "methods": {
         "python": "Operations.release_order"
@@ -12503,7 +13599,19 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.report_charge"
       }
@@ -12630,7 +13738,14 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.report_event_group"
       }
@@ -13123,6 +14238,22 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "execution_id_source",
+          "type": "enum ExecutionIdSource",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "package_venue_execution_id",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.FactReply",
@@ -13184,7 +14315,22 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_EXECUTION_ID_SOURCE_CHANGED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REFERENCE_UNAVAILABLE",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.report_execution"
       }
@@ -13194,7 +14340,7 @@
       "step": "W2.8",
       "title": "Report the accounts a connection reaches",
       "kind": "event",
-      "topic": "platform.custody.{instance}.event.external-accounts",
+      "topic": "platform.custody.{instance}.event.external-accounts-reported",
       "roles": {
         "publishes": [
           "custody"
@@ -13281,6 +14427,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.FactReply",
@@ -13342,7 +14496,21 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_ENTRY_UNBALANCED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_LOTS_UNBALANCED",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.report_give_up"
       }
@@ -13388,7 +14556,10 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_OVERLOADED"
+      ],
       "methods": {
         "python": "Operations.report_latency"
       }
@@ -13398,7 +14569,7 @@
       "step": "W3.2",
       "title": "Report an ambiguous resolution",
       "kind": "event",
-      "topic": "platform.reference.event.instrument-missing",
+      "topic": "platform.reference.event.missing-instrument-detected",
       "roles": {
         "publishes": [
           "connectivity",
@@ -13486,7 +14657,7 @@
       "step": "W3.15",
       "title": "Report a venue the deployment does not hold",
       "kind": "event",
-      "topic": "platform.reference.event.venue-missing",
+      "topic": "platform.reference.event.missing-venue-detected",
       "roles": {
         "publishes": [
           "connectivity",
@@ -13675,6 +14846,30 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "change_request_id",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "venue_client_order_id",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.FactReply",
@@ -13736,7 +14931,20 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SEND_UNRESOLVED",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.report_placement"
       }
@@ -13894,7 +15102,18 @@
         }
       ],
       "refusals": [
-        "REFUSAL_REASON_ORDER_STATE"
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.report_placement_quote"
@@ -13905,7 +15124,7 @@
       "step": "W2.1",
       "title": "Observe the brokerage sync state",
       "kind": "event",
-      "topic": "platform.custody.{instance}.event.sync-status",
+      "topic": "platform.custody.{instance}.event.sync-status-reported",
       "roles": {
         "publishes": [
           "custody"
@@ -14041,7 +15260,7 @@
           "bounds": {}
         },
         {
-          "name": "pair",
+          "name": "pair_instrument_ids",
           "type": "repeated string",
           "repeated": true,
           "required": true,
@@ -14169,7 +15388,19 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
+      ],
       "methods": {
         "python": "Operations.report_value_date_roll"
       }
@@ -14179,7 +15410,7 @@
       "step": "W11.20",
       "title": "Publish the venue's catalogue",
       "kind": "event",
-      "topic": "platform.config.event.venue-catalogue",
+      "topic": "platform.config.event.venue-catalogue-reported",
       "roles": {
         "publishes": [
           "connectivity"
@@ -14301,9 +15532,25 @@
         }
       ],
       "refusals": [
+        "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_AGENTS_MAY_NOT",
         "REFUSAL_REASON_CLAIMED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_MAKER_IS_CHECKER",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_ORDER_STATE",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SECOND_PAIR_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_TRADING_INSTRUCTION"
       ],
       "methods": {
         "python": "Operations.request_order_change"
@@ -14402,7 +15649,24 @@
         }
       ],
       "refusals": [
-        "REFUSAL_REASON_ORDER_STATE"
+        "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_AGENTS_MAY_NOT",
+        "REFUSAL_REASON_CLAIMED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_MAKER_IS_CHECKER",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SECOND_PAIR_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_TRADING_INSTRUCTION"
       ],
       "methods": {
         "python": "Operations.request_placement_change"
@@ -14463,7 +15727,15 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.request_series_records"
       }
@@ -14602,10 +15874,21 @@
         "REFUSAL_REASON_ACTOR_REQUIRED",
         "REFUSAL_REASON_BEFORE_OPENING_BALANCE",
         "REFUSAL_REASON_BREAK_STATE",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
         "REFUSAL_REASON_INCOMPLETE",
         "REFUSAL_REASON_LATER_ENTRIES_STAND",
         "REFUSAL_REASON_LOTS_UNBALANCED",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_NO_OPENING_BALANCE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.resolve_break"
@@ -14698,7 +15981,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.resolve_company"
       }
@@ -14850,7 +16139,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.resolve_identifier"
       }
@@ -14913,7 +16208,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.resolve_instrument"
       }
@@ -14986,7 +16287,13 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
       "methods": {
         "python": "Operations.resolve_venue"
       }
@@ -15044,7 +16351,10 @@
           "bounds": {}
         }
       ],
-      "refusals": [],
+      "refusals": [
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_OVERLOADED"
+      ],
       "methods": {
         "python": "Operations.run_job"
       }
@@ -15121,6 +16431,14 @@
           "required": true,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.OrderReply",
@@ -15160,8 +16478,20 @@
       ],
       "refusals": [
         "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_ENTRY_UNBALANCED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_ORDER_STATE",
-        "REFUSAL_REASON_REASON_REQUIRED"
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_REASON_REQUIRED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.set_allocation_instruction"
@@ -15275,7 +16605,20 @@
         }
       ],
       "refusals": [
-        "REFUSAL_REASON_CLAIMED"
+        "REFUSAL_REASON_ACTOR_REQUIRED",
+        "REFUSAL_REASON_CLAIMED",
+        "REFUSAL_REASON_CORE_ONLY_FIELD",
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_IDEMPOTENCY_CONFLICT",
+        "REFUSAL_REASON_INCOMPLETE",
+        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_ORDER_STATE",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_SHARD_FENCED"
       ],
       "methods": {
         "python": "Operations.set_working_condition"

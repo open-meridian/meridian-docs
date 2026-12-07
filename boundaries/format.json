@@ -93,7 +93,8 @@
       "meridian.v1.AsReported": "shared",
       "meridian.v1.RawRecordRef": "shared",
       "meridian.v1.Provenance": "shared",
-      "meridian.v1.Backfill": "shared"
+      "meridian.v1.Backfill": "shared",
+      "meridian.v1.TradingInstructionTarget": "bor"
     },
     "out": {
       "meridian/v1/accounts.proto": "the central plane's own API (W5), which no plugin calls",
