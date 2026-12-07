@@ -171,7 +171,7 @@ operations plugin:
   bookings handed off (`list_bookings`); a quantity or settled quantity
   short by exactly an allocation to the account whose intended settlement
   date has come is offered a fail, the booking's book entry linked.
-- **Compares again when a booking is handed off** (`booking_updated`), for
+- **Compares again when a booking is handed off** (`booking_changed`), for
   each account it allocates to.
 - **Lists each held booking on Flags.** A held booking's alert
   (`alert_changed`, read on start with `list_alerts`) is a flag, and turns

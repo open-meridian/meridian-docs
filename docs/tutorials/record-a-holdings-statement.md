@@ -25,8 +25,8 @@ Allow 30 minutes.
 
 - A deployment installed with `meridian up --development`, and you are a deployment admin on it.
   See [Install a deployment](../getting-started/installation.md).
-- CLI 0.1.61 and SDK 0.37.1 or later: `meridian --version` says which CLI you have, and
-  `meridian upgrade` updates it. Its `meridian plugin new` builds on SDK 0.35.0, which `meridian plugin migrate` moves to 0.37.1, and writes the
+- CLI 0.1.65 and SDK 0.38.1 or later: `meridian --version` says which CLI you have, and
+  `meridian upgrade` updates it. Its `meridian plugin new` builds on SDK 0.38.0, which `meridian plugin migrate` moves to 0.38.1, and writes the
   **Setup** page that links accounts, which this tutorial uses.
 - Docker on this machine.
 - To have done [Change your plugin's page, live](change-the-page-live.md), or be comfortable with
@@ -44,7 +44,7 @@ role. The scaffold already makes the first three; you write the other four:
 | Step | SDK call | What it does |
 |---|---|---|
 | W2.8 | `report_external_accounts` | Says which accounts the source reaches, as the source names them |
-| W6.4 | `read_accounts_for_linking` | Reads the firm's accounts, their identities alone, for the admin viewing the plugin's Setup page under Manage |
+| W6.4 | `list_accounts` | Reads the firm's accounts, their identities alone, for the admin viewing the plugin's Setup page under Manage |
 | W6.4 | `link_external_account` | Links one of the source's accounts to one of the firm's, for that admin |
 | W2.1 | `report_sync_status` | Says how fresh the source's data is for one external account |
 | W3.1 | `resolve_identifier` | Asks which instrument an identifier means |
@@ -128,7 +128,7 @@ meridian plugin logs --instance holdings-demo
 ```
 
 The `may publish` list is what the `custody` role grants, among it
-`platform.street.command.record-statement` and `platform.street.command.record-holding`. The
+`platform.street.command.record-holdings-statement` and `platform.street.command.record-holding`. The
 `may subscribe` list is the one event the role hears, `platform.reference.event.instrument-replaced`:
 the deployment saying an instrument ID was replaced, as when two records are merged. With it,
 the scaffold reports the one external account it reaches, `reference-1`: a plugin holding no role
@@ -158,18 +158,20 @@ Only an account it reported can be linked. The scaffold reports `REACHES`, in
 ```python title="src/holdings_demo/page.py"
 REACHES = [
     meridian.ExternalAccount(
-        external_account_id="DEMO-ACCT-1", name="Demo brokerage", venue_account_type="Individual"
+        external_account_id="DEMO-ACCT-1", name="Demo brokerage", account_kind="cash"
     ),
     meridian.ExternalAccount(
-        external_account_id="DEMO-ACCT-2", name="Demo retirement", venue_account_type="IRA"
+        external_account_id="DEMO-ACCT-2", name="Demo retirement", account_kind="retirement"
     ),
 ]
 ```
 
 `DEMO-ACCT-1` and `DEMO-ACCT-2` are the names the source uses for the accounts, as a broker would.
-The name and type are the source's own words. The scaffold's **Setup** page shows each account's
-ID and name to the admin who links them, and not its type: the type goes to the deployment with
-the report, and is given to an account created from the link (see the note in step 10).
+The name is the source's own words, and the kind (cash, margin or retirement) is the source's type
+mapped to the deployment's; a type that maps to none is reported as the source sent it (see
+[Say how you came by what the vendor did not send](../how-to/keep-what-the-edge-converts.md#say-how-you-came-by-what-the-vendor-did-not-send)).
+The scaffold's **Setup** page shows each account's ID and name to the admin who links them, and
+not its kind: the kind goes to the deployment with the report.
 
 Save, wait for `ready`, and read what that revision logged. If it was `r2`:
 

@@ -46,7 +46,7 @@ indicator is derived from `manual`, never stored twice.
 
 A trade agreed by phone or chat is placed as `manual`. It names no
 connectivity plugin and no venue account code, and is delivered to none.
-It names its counterparty as its `destination`, a `VEN-` ID, and carries
+It names its counterparty as its `destination_venue_id`, a `VEN-` ID, and carries
 the trade's evidence, which is not street data:
 
 - the person who agreed it, the actor the book records;

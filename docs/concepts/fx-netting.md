@@ -23,7 +23,7 @@ its parent.
   order.
 
 **The members** must each be released, FX orders of one pair, the same
-base currency's instrument and the same `quote_currency`, and of one value
+base currency's instrument and the same `quote_currency_instrument_id`, and of one value
 date, and in no other live block or net.
 
 **The value date.** An FX order states its `value_date`, the date it

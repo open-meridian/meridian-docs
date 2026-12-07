@@ -16,7 +16,7 @@ such as Homebrew's on macOS (`externally-managed-environment`).
 |---|---|
 | PyPI name | `open-meridian` |
 | Import name | `meridian` |
-| Version | 0.37.1 |
+| Version | 0.38.1 |
 | Python | 3.11 or newer |
 | Dependencies | `grpcio>=1.68,<2`, `protobuf>=5.28,<7`, `jinja2>=3.1,<4` (for [pages](#pages)) |
 | Licence | Apache-2.0 |
@@ -24,7 +24,7 @@ such as Homebrew's on macOS (`externally-managed-environment`).
 !!! warning "Not `meridian-sdk`"
     The PyPI package `meridian-sdk` belongs to an unrelated company. Don't install it.
 
-A plugin pins the SDK exactly, `open-meridian==0.37.1`, in its `pyproject.toml`. The sidecar it runs beside speaks one version of the interface, and a version range would let a rebuild pick up another. Its `Dockerfile` builds on the base image for the same version, `ghcr.io/open-meridian/plugin-python:0.37.1`, so move the two together: [`meridian plugin migrate`](cli.md#plugin-migrate) moves both, and rewrites the plugin's code where a release changed what it calls (see [Moving a plugin to a new release](#moving-a-plugin-to-a-new-release)). CLI 0.1.61's `meridian plugin new` writes a plugin pinned to 0.35.0; `meridian plugin migrate` moves it to 0.37.1, which runs on chart 0.1.632.
+A plugin pins the SDK exactly, `open-meridian==0.38.1`, in its `pyproject.toml`. The sidecar it runs beside speaks one version of the interface, and a version range would let a rebuild pick up another. Its `Dockerfile` builds on the base image for the same version, `ghcr.io/open-meridian/plugin-python:0.38.1`, so move the two together: [`meridian plugin migrate`](cli.md#plugin-migrate) moves both, and rewrites the plugin's code where a release changed what it calls (see [Moving a plugin to a new release](#moving-a-plugin-to-a-new-release)). CLI 0.1.65's `meridian plugin new` writes a plugin pinned to 0.38.0; `meridian plugin migrate` moves it to 0.38.1, which runs on chart 0.1.812.
 
 | Optional extra | Installs | For |
 |---|---|---|
@@ -120,7 +120,7 @@ A version registers exactly the declaration it was uploaded with (see [The whole
 | `CallerMiddleware` | ASGI middleware | [`CallerMiddleware`](#callermiddleware) |
 | `MeridianError`, `Refused`, `NoSidecar`, `NotRegistered`, `NotGranted`, `CallFailed`, `NotLinked`, `CommandRefused` | exceptions | [Exceptions](#exceptions) |
 | `DEFAULT_ADDRESS` | `str` | `"127.0.0.1:9191"`, where a sidecar listens |
-| `SCHEMA_VERSION` | `str` | the interface version sent at registration, `"v30"`; each SDK release's is in the [release notes](release-notes.md#the-python-sdk) |
+| `SCHEMA_VERSION` | `str` | the interface version sent at registration, `"v31"`; each SDK release's is in the [release notes](release-notes.md#the-python-sdk) |
 
 The module `meridian.testing` holds [`PageClient`](#testing) and [`heartbeat`](#testing), for a plugin's own tests.
 
@@ -295,9 +295,9 @@ Built by `connect`, and held by every role class as `self.plugin` and by every p
 |---|---|---|
 | `settings()` | `AsyncIterator[Settings]` | The settings the plugin declared, now and again on every change. |
 | `account_scope()` | `AsyncIterator[AccountScope]` | Every account anybody may read or write through this plugin, and the plugin's own links, now and again on every change. |
-| `access()` | `Awaitable[PluginAccessReply]` | Who may use this plugin. |
+| `access()` | `Awaitable[ReadPluginAccessReply]` | Who may use this plugin. |
 | `file_ticket(*, title, kind, idempotency_key, for_caller, ...)` | `Awaitable[FileTicketReply]` | File a ticket for the person whose request the plugin is serving. See [`file_ticket()`](#file_ticket). |
-| `filed_tickets(*, for_caller, ticket_ids=(), idempotency_keys=(), cursor="")` | `Awaitable[ReadFiledTicketsReply]` | What became of the tickets the plugin filed. See [`filed_tickets()`](#filed_tickets). |
+| `filed_tickets(*, for_caller, ticket_ids=(), idempotency_keys=(), cursor="")` | `Awaitable[ListFiledTicketsReply]` | What became of the tickets the plugin filed. See [`filed_tickets()`](#filed_tickets). |
 | `archive_unit(record_kind, unit, *, record_count, first_received_ns, last_received_ns)` | `Awaitable[None]` | Move a unit past its window to the archive. See [The archive](#archive_unit). |
 | `restore_unit(record_kind, unit, *, for_caller)` | `Awaitable[Path]` | Restore an archived unit for a person, answering where it is readable. See [The archive](#restore_unit). |
 | `delete_unit(record_kind, unit, *, record_count=0, first_received_ns=0, last_received_ns=0, for_caller=None)` | `Awaitable[None]` | Delete a unit, the deletion reported first. See [The archive](#delete_unit). |
@@ -356,7 +356,7 @@ async for scope in plugin.account_scope():
 #### `access()`
 
 ```python
-async def access(self) -> meridian.v1.sidecar_pb2.PluginAccessReply
+async def access(self) -> meridian.v1.sidecar_pb2.ReadPluginAccessReply
 ```
 
 Returns who may use this plugin: each user group naming it, and each person who has signed in to the deployment, with their access. It is for shaping an interface; nothing here is an access decision. The reply is the generated protobuf message:
@@ -448,7 +448,7 @@ async def filed_tickets(
     ticket_ids: Sequence[str] = (),
     idempotency_keys: Sequence[str] = (),
     cursor: str = "",
-) -> meridian.v1.sidecar_pb2.ReadFiledTicketsReply
+) -> meridian.v1.sidecar_pb2.ListFiledTicketsReply
 ```
 
 What became of the tickets this plugin filed, read for a person it
@@ -498,7 +498,7 @@ A role class hears the rows its role hears through its `on_<event>` methods, one
 | Method | Row | `heard.message` | Workflow step |
 |---|---|---|---|
 | `on_statement_recorded` | `StatementRecorded` | A `StatementRecordedEvent`: a completed statement, with its account, external account and institution, its counts and its figures per margin segment, as the street store announced it. The same message [`list_statements`](typed-operations.md#list_statements) reads. | W2.5 |
-| `on_custodial_position_updated` | `CustodialPositionUpdated` | A `CustodialPositionUpdatedEvent`: the position's whole new state in `position`, `removed` set when it was removed, the statement that changed it, and its previous quantity. | W2.6 |
+| `on_custodial_position_changed` | `CustodialPositionChanged` | A `CustodialPositionChangedEvent`: the position's whole new state in `position`, `removed` set when it was removed, the statement that changed it, and its previous quantity. | W2.6 |
 | `on_position_changed` | `PositionChanged` | A `PositionChangedEvent`: the book's position whole in `position`, a [`BookPosition`](typed-operations.md#bookposition) with its lots, pending settlements and encumbrances, `removed` set when it was moved off a placeholder; its `previous_trade_date_quantity`; and the `entry` that changed it. Heard by `portfolio`, `reporting`, `compliance`, `oms` and `operations`. | W9.8 |
 | `on_break_changed` | `BreakChanged` | A `BreakChangedEvent`: the [`Break`](typed-operations.md#break) whole in `break_record`, and the `entry`. Heard by `operations`, `oms`, `compliance`, `portfolio` and `reporting`. | W9.8 |
 | `on_account_figures_recorded` | `AccountFiguresRecorded` | An `AccountFiguresRecordedEvent`: one agreement's [`AccountFigures`](typed-operations.md#accountfigures) in `figures`, and the `entry`. Heard by `operations`, `portfolio`, `compliance` and `reporting`. | W9.8 |
@@ -512,12 +512,12 @@ A role class hears the rows its role hears through its `on_<event>` methods, one
 | `on_want_withdrawn` | `WantWithdrawn` | A `WantWithdrawnEvent`, `want_id` and `dataset`: a standing want no reader asked for within its dataset's cadence. `preview`. | W10.7 |
 | `on_trades_recorded` | `TradesRecorded` | A `TradesRecordedEvent`: one [`Trade`](typed-operations.md#trade) the lake recorded, in `trade`, for a subject the class's `subjects()` names. Heard by `signal` and `ems`, every one, never conflated. Caught up by [`list_trades`](typed-operations.md#list_trades) after the watermark last seen. `preview`. | W10.5 |
 | `on_quotes_recorded` | `QuotesRecorded` | A `QuotesRecordedEvent`: one [`Quote`](typed-operations.md#quote), in `quote`, latest value first per subject, dataset, venue and asset. Heard by `signal` and `ems`. Caught up by [`list_quotes`](typed-operations.md#list_quotes). `preview`. | W10.5 |
-| `on_order_updated` | `OrderUpdated` | An `OrderUpdatedEvent`: the order whole, with what changed. Heard by `oms`, `ems`, `compliance`, `portfolio`, `operations` and `reporting` within their read scopes. Caught up by [`list_orders`](typed-operations.md#list_orders). `preview`. | W11.13 |
-| `on_placement_updated` | `PlacementUpdated` | A `PlacementUpdatedEvent`: the placement whole, with its own change requests (`placement.change_requests`). Heard by the `ems`, `oms` and `compliance` within scope, and by the connectivity plugin it names alone of its role. `preview`. | W11.13 |
+| `on_order_changed` | `OrderChanged` | An `OrderChangedEvent`: the order whole, with what changed. Heard by `oms`, `ems`, `compliance`, `portfolio`, `operations` and `reporting` within their read scopes. Caught up by [`list_orders`](typed-operations.md#list_orders). `preview`. | W11.13 |
+| `on_placement_changed` | `PlacementChanged` | A `PlacementChangedEvent`: the placement whole, with its own change requests (`placement.change_requests`). Heard by the `ems`, `oms` and `compliance` within scope, and by the connectivity plugin it names alone of its role. `preview`. | W11.13 |
 | `on_execution_recorded` | `ExecutionRecorded` | An `ExecutionRecordedEvent`: an execution, never edited; a bust or correction is another, naming the one it supersedes. Heard by the order's hearers, by the connectivity plugin that reported it too (added in SDK 0.27.0), and an unmatched one by the `ems` linked to it. `preview`. | W11.13 |
 | `on_unplaced_fact_recorded` | `UnplacedFactRecorded` | An `UnplacedFactRecordedEvent`: a venue's fact the book could not place, with its reason. Heard by `operations`. `preview`. | W11.13 |
 | `on_trading_instruction_changed` | `TradingInstructionChanged` | A `TradingInstructionChangedEvent`: an instruction set, whatever the plugin's accounts. Heard by `oms`, `ems`, `connectivity`, `portfolio` and `compliance`; caught up by [`list_trading_instructions`](typed-operations.md#list_trading_instructions), a read naming no account. `preview`. | W11.16 |
-| `on_locate_updated` | `LocateUpdated` | A `LocateUpdatedEvent`: a locate and its uses. Heard by `compliance`, the `oms` and `portfolio`; caught up by [`list_locates`](typed-operations.md#list_locates). `preview`. | W11.18 |
+| `on_locate_changed` | `LocateChanged` | A `LocateChangedEvent`: a locate and its uses. Heard by `compliance`, the `oms` and `portfolio`; caught up by [`list_locates`](typed-operations.md#list_locates). `preview`. | W11.18 |
 | `on_outcomes_recorded` | `OutcomesRecorded` | An `OutcomesRecordedEvent`: one [`Outcome`](#outcomes), in `outcome`, every version, never conflated, for a subject the class's `subjects()` names. Heard by `reporting`, `portfolio`, `compliance`, `signal` and `operations`; caught up by [`list_outcomes`](typed-operations.md#list_outcomes) after the watermark last seen. Added in SDK 0.27.0; `preview`. | W10.5 |
 | `on_report_venue_catalogue` | `ReportVenueCatalogue` | A `VenueCatalogueEvent`: a connectivity plugin's venue catalogue for one venue account code, latest per plugin and code. Heard by the `ems` and the `oms`; read again with [`read_venue_catalogue`](typed-operations.md#read_venue_catalogue) on start and after a loss. `preview`. | W11.20 |
 | `on_rates_recorded` | `RatesRecorded` | A `RatesRecordedEvent`: a [rate](#rates), conflated, the latest per subject, dataset, kind, tenor, maturity and convention, for a subject the class's `subjects()` names. Heard by `reporting`, `portfolio`, `compliance` and `signal`; caught up by [`list_rates`](typed-operations.md#list_rates). Added in SDK 0.32.0 |
@@ -580,7 +580,7 @@ class Heard(Generic[Message]):
 
 | Field | Meaning |
 |---|---|
-| `row` | The row, such as `"CustodialPositionUpdated"`. |
+| `row` | The row, such as `"CustodialPositionChanged"`. |
 | `message` | The row's message, from `meridian.plugin.v1.operations_pb2`, with the store's numbers taken off. |
 | `caught_up` | `True` when it was read from the store rather than heard: when the plugin started, after a gap or a `Lost`, after the stream broke, or when an account entered its read scope. |
 | `own` | `True` when the plugin's own act caused it. |
@@ -932,7 +932,7 @@ from datetime import date
 closes = await role.list_prices(subjects=held, kinds=["close"], business_date=date(2026, 10, 8))
 then = await role.list_prices(subjects=held, business_date=date(2026, 10, 8), as_of_ns=cut)
 both = await role.list_prices(subjects=held, sources=meridian.SourceChoice(side_by_side=True))
-named = await role.list_prices(subjects=held, sources=meridian.SourceChoice(named=["alpaca-1:daily"]))
+named = await role.list_prices(subjects=held, sources=meridian.SourceChoice(named_datasets=["alpaca-1:daily"]))
 ```
 
 and hears what is recorded after with `on_prices_recorded` and `on_bars_recorded`, for the subjects its class's `subjects()` names; see [Events](#events).
@@ -1103,7 +1103,7 @@ report = run("connectivity", PRODUCERS, not_presented={
 
 ```python
 async def fills_with_its_settlement_date(recorder):
-    await recorder.compute_date(spot=SpotDateInputs(pair=[eur, usd], at_ns=fill_ns))
+    await recorder.compute_date(spot=SpotDateInputs(pair_instrument_ids=[eur, usd], at_ns=fill_ns))
     ...
 ```
 
@@ -1284,7 +1284,7 @@ table = json.loads(files("meridian").joinpath("transitions.json").read_text())
 ```
 
 - **An FX order** names its pair's quote currency (added in SDK 0.27.0),
-  `propose_order(quote_currency=usd)`, the second currency as the pair is
+  `propose_order(quote_currency_instrument_id=usd)`, the second currency as the pair is
   quoted, by its cash instrument's ID; a quote currency naming the order's
   own instrument, or a limit or stop priced in another currency, is
   `CallFailed`, kind `"invalid"`, naming the field. A fee's `kind` may be
@@ -1330,14 +1330,14 @@ venue rolls spot FX positions reports each roll, the new value date asked
 of core for the roll's moment, after the financing charges it made:
 
 ```python
-answer = await role.compute_date(spot=meridian.SpotDateInputs(pair=[eur, usd], at_ns=rolled_ns))
+answer = await role.compute_date(spot=meridian.SpotDateInputs(pair_instrument_ids=[eur, usd], at_ns=rolled_ns))
 rule = answer.basis.rule
 basis = meridian.DateBasis(
     rule=meridian.DateRuleRef(kind="spot", subject=rule.subject, version=rule.version),
     calendars=list(answer.basis.calendars),
 )
 await role.report_value_date_roll(
-    venue_account_code="X12345", pair=[eur, usd],
+    venue_account_code="X12345", pair_instrument_ids=[eur, usd],
     from_value_date="2026-10-14", to_value_date=answer.date, value_date_basis=basis,
     rolled_at_ns=rolled_ns, charge_ids=[financing_charge_id],
     raw_record=role.plugin.raw_record(key), idempotency_key=f"roll:X12345:{rolled_ns}",
@@ -1359,7 +1359,7 @@ order:
 ```python
 from meridian.plugin.v1 import operations_pb2 as ops
 
-async def on_placement(heard: meridian.Heard[ops.PlacementUpdatedEvent]) -> None:
+async def on_placement(heard: meridian.Heard[ops.PlacementChangedEvent]) -> None:
     placement = heard.message.placement
     for request in placement.change_requests:
         if request.outcome != ops.CHANGE_REQUEST_OUTCOME_PENDING:
@@ -1417,9 +1417,9 @@ if answer.outcome == ops.DATE_OUTCOME_COMPUTED:
     settles = answer.date                            # "2026-10-13": Columbus Day skipped
     basis = answer.basis                             # the rule and each calendar, with versions
 
-await role.compute_date(spot=meridian.SpotDateInputs(pair=[eur, usd], trade_date="2027-03-24"))
+await role.compute_date(spot=meridian.SpotDateInputs(pair_instrument_ids=[eur, usd], trade_date="2027-03-24"))
 await role.compute_date(
-    tenor=meridian.TenorDateInputs(pair=[usd, jpy], tenor=meridian.Tenor(count=1, unit="month"),
+    tenor=meridian.TenorDateInputs(pair_instrument_ids=[usd, jpy], tenor=meridian.Tenor(count=1, unit="month"),
                                    trade_date=date(2026, 10, 30))
 )
 days = await role.read_calendar(calendar_id=cal, from_date="2026-10-01", to_date="2026-10-31")
@@ -1795,7 +1795,7 @@ class Pages(title: str = "", *, templates: str | os.PathLike | None = None, kit:
 |---|---|
 | `title` | The heading the base template draws, and the end of each page's `<title>`. |
 | `templates` | The directory `render` reads templates from. A directory that does not exist raises `FileNotFoundError`. |
-| `kit` | The kit version the base template links, at `/.meridian/ui/<kit>/`: `pages.KIT`, 0.16.0 in SDK 0.37.1, whose `<om-live cells>` draws [live values](#live-values). The dashboard answers any 0.x with the newest 0.x it carries. |
+| `kit` | The kit version the base template links, at `/.meridian/ui/<kit>/`: `pages.KIT`, 0.16.0 in SDK 0.38.1, whose `<om-live cells>` draws [live values](#live-values). The dashboard answers any 0.x with the newest 0.x it carries. |
 | `max_body` | The largest request body, in bytes, the pages take: `meridian.pages.MAX_BODY`, 1 MiB, unless said. A larger one is answered 413 before any view runs, so a view need not measure what it is sent. A negative number, or anything but an `int`, raises `ValueError`. |
 
 | Member | Meaning |
@@ -2146,7 +2146,7 @@ What every plugin of a role must do the same way to fulfil its typed operations 
 
 Where a feed's method had an act's name it is renamed: a pairs feed's `record_trades_of` and `record_quotes_of`, an event-contract feed's `record_outcomes_of` and `record_bars_of`, a listings feed's `seed_symbols`. What faces a vendor, its transport, its pacing, its `Retry-After` and its allowance, stays the plugin's: the data template's `stream.py` and `pacing.py` show one way.
 
-The SDK's `templates/` holds a role template for `connectivity`, `custody`, `data`, `operations`, `pricing` and `reporting`. CLI 0.1.61 writes each, on SDK 0.35.0: `meridian plugin new <name> --role <role>`, then [`meridian plugin migrate`](cli.md#plugin-migrate) to move it to 0.37.1.
+The SDK's `templates/` holds a role template for `connectivity`, `custody`, `data`, `operations`, `pricing` and `reporting`. CLI 0.1.65 writes each, on SDK 0.38.0: `meridian plugin new <name> --role <role>`, then [`meridian plugin migrate`](cli.md#plugin-migrate) to move it to 0.38.1.
 
 ## Helpers { #helpers }
 
@@ -2186,7 +2186,7 @@ and [Record and read an option chain](../how-to/record-and-read-an-option-chain.
 | | `settle_claim` | A person marks a factor revision's open claim settled. See [Bonds and fixed income](../concepts/bonds-and-fixed-income.md#a-fill-before-its-factor) |
 | `meridian.helpers.packages` | `legs`, `MOST_LEGS` | A package's legs, each an instrument, a side, a ratio and open or close, in lowest terms, 2 to 16 |
 | | `propose` | A package proposed: its legs, its units and one net limit per unit, positive a debit |
-| | `report_fill`, `LegFill` | A venue's fill of a package, sent once for the package and once per leg, each leg linked to the package's |
+| | `report_fill`, `LegFill` | A venue's fill of a package, sent once for the package and once per leg, each leg linked to the package's, keyed by the fill's finality level |
 
 ### A signal's derived series and scenarios { #a-signals-derived-series-and-scenarios }
 
@@ -2376,7 +2376,10 @@ Move a plugin one release at a time or several at once: [`meridian plugin migrat
 
 | From | To | Contract | Runtime | `plugin new` writes it from | `plugin migrate` rewrites | Then by hand |
 |---|---|---|---|---|---|---|
-| 0.37.0 | 0.37.1 | 30 | chart 0.1.632 | none: CLI 0.1.61 writes 0.35.0 | nothing: only the pins move | nothing; by behaviour, a raw record kept from two threads at once waits its turn |
+| 0.38.0 | 0.38.1 | 31 | chart 0.1.812 | none: CLI 0.1.65 writes 0.38.0 | nothing: only the pins move | nothing; where 0.38.0's step renamed a call to the plugin's own method named like a `Delivery` arm (`order_changed`), write the old name back |
+| 0.37.2 | 0.38.0 | 31 | chart 0.1.812 | CLI 0.1.65 | the renamed events, rows, handlers, reads and fields; the removed fields dropped | see [0.37.2 to 0.38.0](#0372-to-0380) |
+| 0.37.1 | 0.37.2 | 30 | chart 0.1.632 | CLI 0.1.63 and 0.1.64 | nothing: only the pins move | nothing; by behaviour, each file the SDK keeps for a plugin is written whole |
+| 0.37.0 | 0.37.1 | 30 | chart 0.1.632 | CLI 0.1.62 | nothing: only the pins move | nothing; by behaviour, a raw record kept from two threads at once waits its turn |
 | 0.36.3 | 0.37.0 | 30 | chart 0.1.632 | none: CLI 0.1.61 writes 0.35.0 | the connectivity template's trading files, read by the `Trader` on start | `edge.storage_dir()` read before the plugin registers, moved to a class's `on_start`; a `Sent`'s file read whole; see [0.36.3 to 0.37.0](#0363-to-0370) |
 | 0.36.2 | 0.36.3 | 30 | chart 0.1.538 | none: CLI 0.1.60 writes 0.35.0 | nothing: only the pins move | a chain's series built by the plugin itself held with `option_chains.SeriesTimes` (`series-without-a-holder`) |
 | 0.36.1 | 0.36.2 | 30 | chart 0.1.538 | none: CLI 0.1.60 writes 0.35.0 | nothing: only the pins move | a row's `valid_from_ns` taken from the plugin's clock: each record of a key given one valid time (`valid-time-from-the-clock`) |
@@ -2412,6 +2415,58 @@ Move a plugin one release at a time or several at once: [`meridian plugin migrat
 | 0.18.0 | 0.19.0 | 14 | | CLI 0.1.34 | nothing: only the pins move | see [0.18.0 to 0.19.0](#0180-to-0190) |
 
 Before 0.19.0, `plugin new` pinned 0.18.0 from CLI 0.1.33, 0.17.0 from CLI 0.1.29 to 0.1.32, 0.16.0 from CLI 0.1.28, 0.15.0 from CLI 0.1.27, 0.14.0 from CLI 0.1.26, 0.12.0 from CLI 0.1.24 and 0.1.25, 0.11.0 from CLI 0.1.23, 0.10.1 from CLI 0.1.22, 0.10.0 from CLI 0.1.21, 0.9.0 from CLI 0.1.20, 0.7.1 from CLI 0.1.18 and 0.1.19, and 0.6.1 from CLI 0.1.16 and 0.1.17.
+
+### 0.37.2 to 0.38.0 { #0372-to-0380 }
+
+The `to_0_38_0` step. Breaking, with a new interface version: a deployment on
+chart 0.1.812 refuses a plugin built on an earlier release at registration,
+so migrate, rebuild and release each plugin before you upgrade the
+deployment (see [Upgrade a deployment](../how-to/upgrade-a-deployment.md)).
+Migrate to 0.38.1, the default: 0.38.0's own step also renamed the calls to
+a plugin's own method named like a `Delivery` arm. `meridian plugin migrate`
+moves the pins and rewrites:
+
+- the six change events, `OrderUpdatedEvent`, `PlacementUpdatedEvent`,
+  `BookingUpdatedEvent`, `LocateUpdatedEvent`,
+  `CustodialPositionUpdatedEvent` and `DerivedSeriesUpdatedEvent`, to
+  `OrderChangedEvent` and the rest, with their rows (`"OrderChanged"`),
+  `Delivery` arms (`order_changed`) and handlers (`on_order_changed`);
+- `read_accounts_for_linking` to [`list_accounts`](typed-operations.md#list_accounts)
+  (`ListAccountsParams`, `ListAccountsResult`), and the rows
+  `ReadAccountsForLinking` and `ReadAccountsForPlacement` to `ListAccounts`;
+- the rows `ReadMoves`, `ListUsageReports`, `SetReportsUsage` and
+  `WithdrawPermission` to `ListMoves`, `ListInstrumentUsageReports`,
+  `SetReportsInstrumentUsage` and `RevokePermission`;
+- a field naming a record by its ID, as a keyword of the SDK's classes and
+  typed operations: `dealt_currency_instrument_id`,
+  `quote_currency_instrument_id`, `reporting_currency_instrument_id` (on
+  `Job`), `pair_instrument_ids`, `destination_venue_id`,
+  `stripped_from_instrument_id`, `named_datasets`, `due_by_ns` and
+  `published_at_ns`, and `meridian.bounds`' counts after them;
+- `venue_account_type=`, `currency_assumed=` and `also_counted_in_cash=`,
+  dropped;
+- a leg's `package_execution_id=` on `report_execution`, to
+  `package_venue_execution_id=`.
+
+Then, by hand where they apply:
+
+- a dropped field that said something (`removed-field-said`): say it with
+  the account's kind (`account_kind=`, or `account_kind_as_reported=`), the
+  cash sent net of a fund the custodian also counts as cash, or the
+  currency's provenance; see [Keep what your custody plugin
+  converts](../how-to/keep-what-the-edge-converts.md);
+- an old arm, handler, field or key the step cannot tell from the plugin's
+  own or a vendor's (`arm-key`, `field-read`, `field-key`,
+  `field-own-op`): write the new name where it names the SDK's, and keep it
+  where it is the plugin's own;
+- the core images a plugin's e2e pins (`core-images`): pin both, by digest,
+  to one core of the new interface version;
+- a list result's `as_of`, which the step does not name: read `watermark`.
+
+By behaviour, `helpers.packages.report_fill` and the connectivity `Trader`
+key a fill by its finality level, `fill:<level>:<venue execution ID>`,
+level 0 where none is stated. Report each fill at one level: reported again
+at another, it is booked again.
 
 ### 0.36.3 to 0.37.0 { #0363-to-0370 }
 

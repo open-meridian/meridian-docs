@@ -193,7 +193,7 @@ with legs and no instrument of its own, after FIX's multileg order (35=AB):
   negative a credit; the order's quantity is the number of package units.
 - **One placement** carries the legs. The venue's fill is reported once for
   the package and once per leg, each leg's execution naming the package's
-  (`package_execution_id`, with `multi_leg_reporting_type` `PACKAGE` or
+  (`package_venue_execution_id`, with `multi_leg_reporting_type` `PACKAGE` or
   `LEG`, FIX 442). The package's own execution books nothing; each leg books
   its own lots.
 

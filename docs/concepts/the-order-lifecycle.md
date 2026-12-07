@@ -189,12 +189,12 @@ its identity and never change**: a different one is a new order.
   quantity is refused, naming `quantity`.
 - **Its type and limit**, and on a currency pair its dealt currency, a cash
   instrument, and its **quote currency**
-  (`quote_currency`): the pair's second currency as it is quoted, USD for
+  (`quote_currency_instrument_id`): the pair's second currency as it is quoted, USD for
   EUR/USD, by its cash instrument's ID, so a market order, which states no
   price, still names both currencies. The dealt currency still says which
   of the two the quantity is in, and a limit or stop is in the quote
   currency. A quote currency naming the order's own instrument is refused
-  `INVALID_ARGUMENT` naming `quote_currency`, and a limit or stop priced in
+  `INVALID_ARGUMENT` naming `quote_currency_instrument_id`, and a limit or stop priced in
   another currency naming `limit_price` or `stop_price`, as is a change's
   limit (`change.limit_price`). Optionally legs, each an instrument, a side and a ratio; a
   stop price, an expiry date or time where its type or time in force needs
@@ -616,7 +616,7 @@ its raw record.
   finds nothing pending to move (`UNPLACED_REASON_NOTHING_PENDING`), kept in
   the account's partition so `operations` hears the mismatch. A malformed
   roll is refused `INVALID_ARGUMENT`, naming the field: a pair that is not
-  two cash instruments (`pair`), a missing date or basis, or a new date not
+  two cash instruments (`pair_instrument_ids`), a missing date or basis, or a new date not
   after the old.
 - **A bust or correction after a roll** reverses the fill's pending lines at
   their current value date, followed through the rolls since.
@@ -766,7 +766,7 @@ whole history from its first entry.
 | `REFUSAL_REASON_LOCAL_RECORD_NOT_ALLOWED` | A proposal naming a local record, or an accept of a fill on one, while orders on local records are off |
 | `REFUSAL_REASON_BOOKING_UNBALANCED`, `REFUSAL_REASON_ACCOUNT_NOT_INSTRUCTED` | A booking that does not tie out, or allocates to an account its instruction does not name; see [Booking](booking.md#refusals) |
 | `REFUSAL_REASON_INCOMPLETE` | A proposal missing a required field, each named; an order recorded naming an instrument whose record is incomplete |
-| `INVALID_ARGUMENT`, naming fields | Both or neither of `quantity` and `cash_quantity`; a child naming another instrument or side; a fill with no `settlement_date`; an instruction on `target.user_group_id`; an algorithm the version does not declare (`algorithm_id`); a fill on no placement without `instrument_id`, `side` or `venue_order_id`; an execution named twice in one accept (`execution_ids[i]`); a DK with reason other and no `text`; a quote currency naming the order's own instrument (`quote_currency`), or a limit or stop priced in another currency (`limit_price`, `stop_price`, `change.limit_price`); a roll whose `pair` is not two cash instruments, or with no date or basis |
+| `INVALID_ARGUMENT`, naming fields | Both or neither of `quantity` and `cash_quantity`; a child naming another instrument or side; a fill with no `settlement_date`; an instruction on `target.user_group_id`; an algorithm the version does not declare (`algorithm_id`); a fill on no placement without `instrument_id`, `side` or `venue_order_id`; an execution named twice in one accept (`execution_ids[i]`); a DK with reason other and no `text`; a quote currency naming the order's own instrument (`quote_currency_instrument_id`), or a limit or stop priced in another currency (`limit_price`, `stop_price`, `change.limit_price`); a roll whose `pair_instrument_ids` is not two cash instruments, or with no date or basis |
 | `PERMISSION_DENIED`, no code | A command naming a record whose account is outside the plugin's write scope or the person's write access; a connectivity plugin's `RecordOrder` or `CreatePlacement`, refused by its sidecar |
 
 In the Python SDK a coded refusal is a `CommandRefused` carrying its code,

@@ -198,7 +198,7 @@ accounts, chooses which of those each one is.
 An agent reads the grant with
 [`dashboard__read_linkable_accounts`](../api/core-tools.md#dashboard__read_linkable_accounts);
 no tool sets it. In the Python SDK, a plugin's
-`read_accounts_for_linking` answers the granted accounts, and a link naming
+`list_accounts` answers the granted accounts, and a link naming
 another raises `CommandRefused` with that reason.
 
 ## How accounts bound a plugin

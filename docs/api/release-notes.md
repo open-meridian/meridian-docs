@@ -6,6 +6,36 @@ What each release changed, newest first. The other pages describe the current re
 
 Each release of the SDK, the interface version it declares, the runtime it needs, and the CLI whose `plugin new` writes a plugin on it. What a plugin's author does to move to it is in [Moving a plugin to a new release](python-sdk.md#moving-a-plugin-to-a-new-release).
 
+!!! note "0.38.1: a fix"
+    open-meridian 0.38.1 fixes `meridian plugin migrate`'s step to 0.38.0,
+    which now renames a `Delivery` arm or a handler only where the SDK's is
+    meant: a plugin's own `order_updated` or `on_order_updated` method and
+    its calls keep their names. Migrate to 0.38.1, not 0.38.0. Nothing a
+    plugin calls changed: `meridian plugin migrate` moves only the pins.
+    Base image `ghcr.io/open-meridian/plugin-python:0.38.1`; chart 0.1.812.
+
+!!! note "0.38.0: breaking"
+    open-meridian 0.38.0 declares interface version `"v31"`, which chart
+    0.1.812 runs. A deployment on it refuses a plugin built on an earlier
+    release at registration: migrate, rebuild and release every plugin
+    before upgrading the deployment. The change events are named for
+    the change (`OrderChangedEvent`, `on_order_changed`);
+    `read_accounts_for_linking` is `list_accounts`; a field naming a record
+    by its ID says so (`pair_instrument_ids`, `destination_venue_id`); the
+    book's list results carry `watermark` (was `as_of`); a leg's fill names
+    its package's by `package_venue_execution_id`. Removed: a holdings
+    statement's flat figures, `currency_assumed`, `also_counted_in_cash` and
+    `venue_account_type`. A fill is keyed by its finality level. Base image
+    `ghcr.io/open-meridian/plugin-python:0.38.0`; chart 0.1.812; CLI
+    0.1.65's `plugin new` writes it. See [0.37.2 to 0.38.0](python-sdk.md#0372-to-0380).
+
+!!! note "0.37.2: a fix"
+    open-meridian 0.37.2 writes each file it keeps for a plugin whole, so a
+    crash or a lost node leaves the old file or the new one, and makes it
+    0o600. Nothing a plugin calls changed: `meridian plugin migrate` moves
+    only the pins. Base image `ghcr.io/open-meridian/plugin-python:0.37.2`;
+    chart 0.1.632; CLI 0.1.63's `plugin new` writes it.
+
 !!! note "0.37.1: a fix"
     open-meridian 0.37.1 is a fix: a raw record kept from two threads at
     once waits its turn, so no stream message is dropped. 0.37.0 refused a

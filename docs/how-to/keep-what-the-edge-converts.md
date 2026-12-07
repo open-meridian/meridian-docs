@@ -128,8 +128,7 @@ It is never presented as the vendor's word.
 A value the vendor sent that you cannot convert travels as the field's not-known value, with the
 vendor's beside it: `edge.as_reported(scheme, code, text)`. An account whose type says neither
 cash, margin nor retirement is reported with `account_kind` unset and
-`account_kind_as_reported=edge.as_reported("myvendor:account-type", "INDIVIDUAL")`;
-`venue_account_type` is deprecated.
+`account_kind_as_reported=edge.as_reported("myvendor:account-type", "INDIVIDUAL")`.
 
 **A currency your source never states.** Core requires a security's
 currency, and the plugin gives it, always saying how: as the source states
@@ -149,8 +148,7 @@ The street counts each asset once. A custodian that counts a money market fund b
 and inside the cash of its currency is yours to net: send the fund as the holding and the cash net
 of it, with the provenance `edge.derived("quantity", <your rule>)`, and keep the custodian's gross
 cash in your raw records. Where you cannot serve the statement clean (no price for the fund, or a
-fund worth more than the cash), withhold it and say why on your page. `also_counted_in_cash` and
-`currency_assumed` are deprecated.
+fund worth more than the cash), withhold it and say why on your page.
 
 Whether a position is cash at all is yours to decide too, from what your vendor says: the street
 and operations assume how cash and a money market fund behave, never how a vendor books a record.

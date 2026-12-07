@@ -37,9 +37,9 @@ backups set up. See [Back up and restore a deployment](back-up-and-restore.md). 
 changes on the way, release by release, is in the
 [release notes](../api/release-notes.md).
 
-!!! note "Upgrading to chart 0.1.632"
+!!! note "Upgrading to chart 0.1.812"
     Chart releases are numbered by the CI run that tested them, so the
-    numbers jump; 0.1.632 is the current one. Upgrading to it keeps the
+    numbers jump; 0.1.812 is the current one. Upgrading to it keeps the
     counts a deployment runs: `resilience.profile` stays as it was, and TLS
     inside the cluster and the WAL archive stay off until you turn them on
     (below, and
@@ -50,8 +50,8 @@ changes on the way, release by release, is in the
     brought keeps what it was made with: `meridian status` says whether its
     page checksums are on, and
     [`--enable-checksums`](#to-turn-on-page-checksums) turns them on. With
-    Helm 4, the upgrade passes `--force-conflicts` (see
-    [Plain Helm](#plain-helm)).
+    Helm 4, the upgrade passes `--force-conflicts` where Helm last applied
+    the release server-side (see [Plain Helm](#plain-helm)).
 
     **Each component connects as its own database login**
     (`meridian_lake`, `meridian_bor`, `meridian_instrument`,
@@ -77,7 +77,15 @@ changes on the way, release by release, is in the
     It also brings the [Resilience page and `meridian status --profile`](../concepts/service-levels.md#read-your-profile),
     a [restore that chooses its timeline and `--to-archive-end`](back-up-and-restore.md#restore-to-a-point-in-time),
     and [gaps and switches to a backup source](../concepts/licences-and-entitlements.md#gaps)
-    on Data sources. A plugin on SDK 0.36.0 needs it.
+    on Data sources.
+
+    **Upgrade your plugins first.** Chart 0.1.812 runs interface version
+    v31, and refuses a plugin built on an earlier one at registration: one
+    on SDK 0.37.2 or before. Move each of your plugins with
+    `meridian plugin migrate`, then rebuild and release it (see
+    [0.37.2 to 0.38.0](../api/python-sdk.md#0372-to-0380)), before you
+    upgrade the deployment. After the upgrade, launch each at its new
+    version (see [after an upgrade](#after-an-upgrade-relaunch-plugins)).
 
 ## To upgrade with the command line
 
@@ -95,7 +103,10 @@ It checks first, and changes nothing if a check fails:
   pressure to lift; on a laptop VM, `docker builder prune -a` often does it. Low free disk is only
   reported, as `worth`, and does not stop it;
 - the release exists and Helm holds it as `deployed`, not `failed` or `pending-…`;
-- the version you are moving to is published, and is not older than the one installed.
+- the version you are moving to is published, and is not older than the one installed;
+- while launched plugins hold credentials, it would not merge client-side over the launched
+  plugins' Secret where Helm last applied it server-side. It names the plugins to stop first. Not
+  being able to read how Helm last applied the release, or who manages that Secret, stops it too.
 
 If the release is at that version already, it says so and exits 0.
 
@@ -476,7 +487,7 @@ tidying, and optional.
 
 ```bash
 helm upgrade meridian oci://ghcr.io/open-meridian/charts/meridian-runtime \
-  --version 0.1.632 --namespace meridian --reset-then-reuse-values
+  --version 0.1.812 --namespace meridian --reset-then-reuse-values
 
 kubectl wait -n meridian --for=condition=complete --timeout=10m \
   job/meridian-meridian-runtime-migrate-8
@@ -486,7 +497,8 @@ kubectl rollout status -n meridian statefulset -l app.kubernetes.io/instance=mer
 
 `helm history meridian -n meridian` gives the new revision, the number the migration Job ends with.
 
-With Helm 4, add `--force-conflicts`, as `meridian upgrade-deployment` does: the chart's counts then
+With Helm 4, where Helm last applied the release server-side, add `--force-conflicts`, as
+`meridian upgrade-deployment` does: the chart's counts then
 replace the ones a first run or a restore set, as Helm 3 replaced them. A database moving under
 Patroni takes two upgrades with the same values, the second once
 `kubectl rollout status statefulset/meridian-meridian-runtime-database` says the first has rolled out;
