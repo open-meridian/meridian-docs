@@ -14,8 +14,11 @@ follows to stand up that integration on a development deployment:
 | `open-meridian/finos-workspace` | `docs/getting-started/set-up-with-an-agent/finos-workspace.md` |
 | `open-meridian/dockview` | `docs/getting-started/set-up-with-an-agent/dockview.md` |
 
-Steps 1 to 7 of every page are one file, `snippets/set-up-a-development-deployment.md`. This skill
-changes the released fork's own page, and the shared file only where the shared steps changed.
+Steps 1 to 7 of every page are two shared files: steps 1 to 6 in
+`snippets/set-up-a-development-deployment.md`, which the section's general page
+(`docs/getting-started/set-up-with-an-agent/index.md`) includes too, and step 7 in
+`snippets/bring-in-the-ecb-reference-rates.md`. This skill changes the released fork's own page,
+and a shared file only where the shared steps changed.
 
 You need: the fork's repository and the ref being released (the release's pull request branch, or
 `open-meridian`), `git`, `gh` signed in, the `meridian` CLI, and Docker or Python 3.12 for the
@@ -56,14 +59,15 @@ git -C <plugin clone> diff --quiet <tag> <commit> && echo same
 If no tag matches, stop and say so in the pull request: the page clones a release, never a
 commit.
 
-**The shared file** changes only when the shared steps did: the chart the fork's CI pins, the
-CLI's lowest version, or plugin-ecb's tag. The chart must be the one `snippets/requirements.md`
+**The shared files** change only when the shared steps did: the chart the fork's CI pins or the
+CLI's lowest version (steps 1 to 6), or plugin-ecb's tag (step 7). The chart must be the one `snippets/requirements.md`
 names. If the fork's CI pins another chart, stop: moving the docs to a new chart is a docs refresh,
-not this skill. A change to the shared file reaches every page, so read each page again, and list
-them in the pull request.
+not this skill. A change to a shared file reaches every page that includes it, so read each page
+again, and list them in the pull request.
 
 **A fork with no page yet:** copy the nearest page's shape and add the page to `mkdocs.yml`'s nav
-under **Set up with an agent**, to the table in that section's `index.md`, and to `SETUPS` in
+under **Set up with an agent**, to the **Worked examples** table in that section's `index.md`,
+and to `SETUPS` in
 `tools/boundaries_page.py`, which lists it in `llms.txt`.
 
 ## 3. Check every command and tool
@@ -75,7 +79,8 @@ under **Set up with an agent**, to the table in that section's `index.md`, and t
   check saying what to run and what to expect. A step stays safe to run again: it is skipped when
   its check passes.
 - A step only a person can do says why: an account or a code from the platform, signing in,
-  consenting, giving access, a secret setting, a dataset's licence terms, or money.
+  consenting, giving access, a secret setting, or money. A dataset's licence is the person's to
+  decide.
 
 ## 4. Keep to the docs' rules
 
@@ -104,7 +109,7 @@ The body says:
 
 - the fork's release: its pull request and version;
 - what changed on the page, a line each;
-- whether the shared file changed, and the pages that changes;
+- whether a shared file changed, and the pages that changes;
 - how each command was checked: by `--help` and the docs, or by running the page on a fresh
   development deployment.
 

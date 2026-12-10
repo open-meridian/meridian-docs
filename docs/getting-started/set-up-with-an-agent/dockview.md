@@ -14,6 +14,8 @@ marked **You**.
 
 --8<-- "set-up-a-development-deployment.md"
 
+--8<-- "bring-in-the-ecb-reference-rates.md"
+
 ## 8. Bring in TrueFX's prices and bars
 
 **Agent,** with the person's yes to the plugin's role. plugin-truefx records TrueFX's FX prices,
@@ -100,9 +102,8 @@ meridian plugin launch desk 0.3.0 --instance desk --yes
 
 ## 13. License the datasets and give yourself access
 
-**You.** Only a person who has read the vendor's terms records them, and no tool changes who holds
-access. In the dashboard at <https://meridian.localhost>, open **Settings**, the gear at the top
-right.
+**You.** The licence is yours to decide, and no tool changes who holds access. In the dashboard
+at <https://meridian.localhost>, open **Settings**, the gear at the top right.
 
 1. **Data sources**, **Datasets**: on `ecb:ecb_fx`, then on `truefx:daily`, choose **Licence**.
    Hover its vendor to read the terms as the plugin describes them, tick what they allow, add a

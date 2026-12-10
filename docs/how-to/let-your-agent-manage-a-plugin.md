@@ -22,20 +22,18 @@ delegation.
 
 ## Connect the agent
 
-In your agent, add the deployment's MCP surface as a connector, at your
-dashboard's address followed by `/mcp`. Sign in when it asks, and on
-**Allow a client to act as you** tick what the work needs:
+Connect it as [Connect your AI agent](../getting-started/connect-your-ai-agent.md)
+shows. On **Allow a client to act as you**, tick what the work needs:
 
 | To | Tick |
 |---|---|
 | Read a plugin's Summary and settings, and set them | The plugin's role at **Manage**, for each role whose settings it sets |
 | Allow or withdraw an archive, set holds, launch and stop | **Deployment admin** |
 
-A narrowed delegation never grows; to widen it, connect again. Each row
-also offers **Make** or **Prepare
-only**: Prepare only lets the agent prepare that row's changes for you and
-make none of them, whatever the deployment allows. It can only make the
-agent stricter than the deployment's own levels, never looser.
+Each row also offers **Make** or **Prepare only**: Prepare only lets the
+agent prepare that row's changes for you and make none of them, whatever
+the deployment allows. It can only make the agent stricter than the
+deployment's own levels, never looser.
 
 ## Read the plugin
 

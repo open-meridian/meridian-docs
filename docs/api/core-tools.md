@@ -22,8 +22,8 @@ Instruments page's [Calendars tab](#the-calendars-tab), one sets
 [orders on local records](#dashboard__set_local_record_orders), one makes
 the [migration's lines](#dashboard__apply_migration), one sets the
 [usage report](#dashboard__set_reports_usage) and one the
-[licensed schemes](#dashboard__set_licensed_schemes). From contracts 26
-and 27, eight read and set [the deployment's settings](#the-deployments-settings)
+[licensed schemes](#dashboard__set_licensed_schemes). Eight read and
+set [the deployment's settings](#the-deployments-settings)
 (the agents' guard, the time zone, the FX pivot currencies and the model
 routing), one reads an account's
 [execution costs](#dashboard__list_execution_costs), one the

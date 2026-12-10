@@ -14,8 +14,9 @@ plugin while you watch.
     To try Open Meridian on a laptop, install with `--development`. The same deployment then works
     for all three pages. Never use `--development` on a deployment your firm depends on.
 
-To have a coding agent stand up a development deployment with an open-source library's integration
-running in it, give it one of the pages under [Set up with an agent](set-up-with-an-agent/index.md).
+To have your AI agent stand up a development deployment and launch a plugin in it, give it
+[Set up with your AI agent](set-up-with-an-agent/index.md). To connect an AI agent to a deployment
+you sign in to, see [Connect your AI agent](connect-your-ai-agent.md).
 
 Once you are done, the [how-to guides](../how-to/index.md) cover single tasks, and the
 [tutorials](../tutorials/index.md) walk through complete examples.
