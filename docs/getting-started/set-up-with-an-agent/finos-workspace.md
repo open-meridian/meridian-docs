@@ -13,6 +13,8 @@ marked **You**.
 
 --8<-- "set-up-a-development-deployment.md"
 
+--8<-- "bring-in-the-ecb-reference-rates.md"
+
 ## 8. Get the integration
 
 **Agent.**
@@ -63,9 +65,8 @@ meridian plugin launch workspace 0.7.0 --instance workspace --yes
 
 ## 11. License the dataset and give yourself access
 
-**You.** Only a person who has read the vendor's terms records them, and no tool changes who holds
-access. In the dashboard at <https://meridian.localhost>, open **Settings**, the gear at the top
-right.
+**You.** The licence is yours to decide, and no tool changes who holds access. In the dashboard
+at <https://meridian.localhost>, open **Settings**, the gear at the top right.
 
 1. **Data sources**, **Datasets**: on `ecb:ecb_fx`, choose **Licence**. Hover its vendor to read
    the ECB's terms as the plugin describes them, tick what they allow, add a note, and **Save**.

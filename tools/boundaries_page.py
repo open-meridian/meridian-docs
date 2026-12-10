@@ -195,9 +195,17 @@ GUIDES = [
      "build from a signed tag and its checks, what a deployment verifies, updates, pulls and counts"),
 ]
 
-# The pages llms.txt sends an agent to for standing up an integration: each
-# complete by itself, its steps the agent's or the person's.
+# The pages llms.txt sends an agent to for setting up: the general page, the
+# page that connects an agent, and each integration's page, each complete by
+# itself, its steps the agent's or the person's.
 SETUPS = [
+    ("getting-started/set-up-with-an-agent/index.md", "Set up with your AI agent",
+     "a deployment admin's agent stands up a development deployment, finds the data plugins a plugin "
+     "still needs, sets what it may set and launches the plugin; access and secrets stay with the person, "
+     "whom the agent guides: each step the agent's or the person's, with its check"),
+    ("getting-started/connect-your-ai-agent.md", "Connect your AI agent",
+     "an AI agent connected to a deployment's /mcp by OAuth, acting as the person only as far as they "
+     "can: the consent page, the check and revoking it"),
     ("getting-started/set-up-with-an-agent/finos-workspace.md", "Set up the FINOS Workspace integration",
      "a development deployment on this machine with FINOS Workspace's dashboards as a plugin, "
      "reading the ECB's reference rates: each step the agent's or the person's, with its check"),

@@ -16,6 +16,7 @@
   Desktop or k3s, with `kubectl` pointing at it, and `helm` 3.14 or newer.
 - An account on <https://open-meridian.com>. Signing up is free.
 
+<!-- --8<-- [start:steps] -->
 ## 1. Check this machine
 
 **Agent.**
@@ -118,39 +119,14 @@ It exits 0. Exit 3 means not connected: ask the person to run `meridian connect`
 
 ## 6. Connect your agent to the deployment
 
-**You.** Signing in and consenting are yours.
+**You.** Signing in and consenting are yours. Follow
+[Connect your AI agent](../connect-your-ai-agent.md), at `https://meridian.localhost/mcp`.
 
-1. In your agent, add the deployment's MCP surface as a connector, at
-   `https://meridian.localhost/mcp`. If your agent has to restart to load it, start it again with
-   this page's address: every step already done passes its check.
-2. Sign in when it asks. On **Allow a client to act as you**, choose **everything you hold, as that
-   changes**, or tick **Deployment admin** and each plugin this page launches.
+1. If your agent has to restart to load it, start it again with this page's address: every step
+   already done passes its check.
+2. On **Allow a client to act as you**, choose **everything you hold, as that changes**. A
+   delegation narrowed now cannot cover a plugin launched later; with one, connect again after the
+   launch.
 
 **Check (agent):** the deployment's tools are listed to you, and `dashboard__list_plugins` answers.
-If your agent cannot use an MCP connector, each later step that names a tool says what the person
-does instead, on the dashboard at <https://meridian.localhost>.
-
-## 7. Bring in the ECB's reference rates
-
-**Agent,** with the person's yes to the plugin's role. plugin-ecb records the European Central
-Bank's euro reference rates. It needs no key and no account.
-
-```bash
-[ -d plugin-ecb ] || git clone --quiet --depth 1 --branch v0.7.0 https://github.com/open-meridian/plugin-ecb.git
-meridian plugin list
-```
-
-Unless `Versions:` lists `ecb 0.7.0`, upload it. It builds the image with Docker:
-
-```bash
-meridian plugin upload --dir plugin-ecb
-```
-
-Unless `Launches:` lists `ecb  ecb 0.7.0  launched`, tell the person it asks for one role, `data`,
-which records a vendor's data in the deployment, and wait for their yes. Then:
-
-```bash
-meridian plugin launch ecb 0.7.0 --instance ecb --yes
-```
-
-**Check:** `meridian plugin list` lists `ecb  ecb 0.7.0  launched`.
+<!-- --8<-- [end:steps] -->
