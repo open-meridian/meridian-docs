@@ -58,11 +58,11 @@ and a note saying why. With no MCP connection, the person does it: **Manage** on
 **Agent.**
 
 ```bash
-[ -d dockview ] || git clone --quiet --depth 1 --branch open-meridian https://github.com/open-meridian/dockview.git
+[ -d dockview ] || git clone --quiet --depth 1 --branch desk-v0.3.5 https://github.com/open-meridian/dockview.git
 sed -n 's/^version = "\(.*\)"/\1/p' dockview/open-meridian/plugin/pyproject.toml
 ```
 
-**Check:** it prints `0.3.0`.
+**Check:** it prints `0.3.5`.
 
 ## 11. Build its front end
 
@@ -84,21 +84,21 @@ dockview/open-meridian/ci/frontend.sh
 meridian plugin list
 ```
 
-Unless `Versions:` lists `desk 0.3.0`, upload it:
+Unless `Versions:` lists `desk 0.3.5`, upload it:
 
 ```bash
 meridian plugin upload --dir dockview/open-meridian/plugin
 ```
 
-Unless `Launches:` lists `desk  desk 0.3.0  launched`, tell the person it asks for one role,
+Unless `Launches:` lists `desk  desk 0.3.5  launched`, tell the person it asks for one role,
 `reporting`, which reads the book, the lake and the master and records nothing. Wait for their yes,
 then:
 
 ```bash
-meridian plugin launch desk 0.3.0 --instance desk --yes
+meridian plugin launch desk 0.3.5 --instance desk --yes
 ```
 
-**Check:** `meridian plugin list` lists `desk  desk 0.3.0  launched`.
+**Check:** `meridian plugin list` lists `desk  desk 0.3.5  launched`.
 
 ## 13. License the datasets and give yourself access
 

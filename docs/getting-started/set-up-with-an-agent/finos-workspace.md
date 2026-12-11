@@ -20,11 +20,11 @@ marked **You**.
 **Agent.**
 
 ```bash
-[ -d finos-workspace ] || git clone --quiet --depth 1 --branch open-meridian https://github.com/open-meridian/finos-workspace.git
+[ -d finos-workspace ] || git clone --quiet --depth 1 --branch workspace-v0.7.1 https://github.com/open-meridian/finos-workspace.git
 sed -n 's/^version = "\(.*\)"/\1/p' finos-workspace/open-meridian/plugin/pyproject.toml
 ```
 
-**Check:** it prints `0.7.0`.
+**Check:** it prints `0.7.1`.
 
 ## 9. Build its front end
 
@@ -46,22 +46,22 @@ finos-workspace/open-meridian/ci/frontend.sh
 meridian plugin list
 ```
 
-Unless `Versions:` lists `workspace 0.7.0`, upload it:
+Unless `Versions:` lists `workspace 0.7.1`, upload it:
 
 ```bash
 meridian plugin upload --dir finos-workspace/open-meridian/plugin
 ```
 
-Unless `Launches:` lists `workspace  workspace 0.7.0  launched`, tell the person it asks for two
+Unless `Launches:` lists `workspace  workspace 0.7.1  launched`, tell the person it asks for two
 roles, both reading and neither recording anything: `reporting`, for the deployment's own view of
 the rates and the instrument lookup, and `signal`, for the reads by source. Wait for their yes,
 then:
 
 ```bash
-meridian plugin launch workspace 0.7.0 --instance workspace --yes
+meridian plugin launch workspace 0.7.1 --instance workspace --yes
 ```
 
-**Check:** `meridian plugin list` lists `workspace  workspace 0.7.0  launched`.
+**Check:** `meridian plugin list` lists `workspace  workspace 0.7.1  launched`.
 
 ## 11. License the dataset and give yourself access
 
