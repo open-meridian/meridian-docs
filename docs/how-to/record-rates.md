@@ -11,8 +11,8 @@ adds what is different for rates.
 --8<-- "requirements.md"
 
 That chart reads a
-dataset's terms and pricing. `meridian plugin new` on CLI 0.1.65 writes a
-plugin on SDK 0.38.0, which `meridian plugin migrate` moves to 0.38.1.
+dataset's terms and pricing. `meridian plugin new` on CLI 0.1.69 writes a
+plugin on SDK 0.39.0.
 
 ## Declare the dataset
 
@@ -108,12 +108,12 @@ own conversion of its publisher's recorded answer with
 `data.testing.rates_producers`, and name everything a rates-only plugin
 never presents with `data.testing.RATES_NOT_PRESENTED`: the cases about
 prices, trades, quotes and outcomes (among them `an-exact-price` and
-`a-want-recorded-against`, about `closes`), and, from SDK 0.33.0, the
+`a-want-recorded-against`, about `closes`), and the
 chain's, the filings slice's and the quote-quality cases. The feed delay
 is required: map `reports-its-feed-delay` with
 `data.testing.feed_delay`, the plugin's `roles.Latency` reporting it.
 
-**A dataset's liveness.** Changed in SDK 0.32.2: `RATES_NOT_PRESENTED` no
+**A dataset's liveness.** `RATES_NOT_PRESENTED` no
 longer names `records-a-datasets-liveness`. A polled plugin recording each
 poll its publisher answers as its dataset's liveness
 (`Wants.liveness(key)`) presents it; one recording none adds it to

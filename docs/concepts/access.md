@@ -86,15 +86,38 @@ request. Opening a plugin starts a session on that plugin's own host, which
 ends with the dashboard session and carries the one level it was opened at,
 and the person's level on each of the plugin's roles within it; see [One level per session](#one-level-per-session-manage-open-and-view).
 
-Sessions end after **30 minutes idle** and **12 hours** at most. Both are fixed
-by Open Meridian's contract rather than configuration. A browser's session is
-held in the dashboard's memory, so restarting the dashboard signs browsers out.
+Sessions end after **30 minutes idle** and **12 hours** after sign-in. Both
+are fixed rather than configured. A session is kept in the deployment's
+database, so a restart of the dashboard, or another of its replicas, keeps it.
 
-Directory groups are read at sign-in and never copied or synchronised into the
-deployment. So a person removed from a directory group keeps access in a
-browser until their session ends — at most 12 hours — and no longer. That is
-the price of never holding a copy of your firm's staff, and it is a stated
-number. A delegation, which outlasts a session, has bounds of its own.
+- **A visible page is use.** The dashboard's pages, and a plugin's pages
+  through the UI kit, tell the dashboard while they are visible. A page's
+  own reads don't count; a change and a page opened do.
+- **A warning comes first:** 2 minutes before the idle end and 10 minutes
+  before the 12 hours, once in each tab. **Stay signed in** starts the 12
+  hours again, up to 7 days after the person signed in. It asks the
+  directory again: an account the deployment holds is looked for, LDAP is
+  read again, and an OpenID Connect provider is asked, in a small window,
+  whether the same person is still signed in there, without asking them
+  anything. Any other answer leaves the session as it was, and the warning
+  offers only **Sign in again**, as it does at 7 days.
+- **Signing in ends the session it replaces.** The sign-in page offers to
+  sign in again as the person who last signed in in that browser, from a
+  cookie kept 7 days that decides nothing, and **Sign in as someone else**
+  ends the session first.
+- **Every end is recorded** with its reason, kept 90 days, holding no token,
+  name or groups.
+
+Directory groups are read at sign-in, and again by **Stay signed in**, and
+never copied or synchronised into the deployment. So a person removed from a
+directory group keeps access in a browser until their session ends or is
+extended — at most 12 hours — and no longer. That is the price of never
+holding a copy of your firm's staff, and it is a stated number. A
+delegation, which outlasts a session, has bounds of its own.
+
+A [development deployment](development-deployments.md) can keep sessions
+until sign-out, up to 400 days (`dashboard.sessionsUntilSignOut`); the chart
+refuses it elsewhere.
 
 ### Delegations to the CLI
 

@@ -9,8 +9,7 @@ closes.
 --8<-- "requirements.md"
 
 Start from
-`meridian plugin new my-closes --role data`, then `meridian plugin migrate`
-to move it to 0.38.1.
+`meridian plugin new my-closes --role data`.
 
 ## 1. One class per role
 

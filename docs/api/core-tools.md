@@ -768,7 +768,7 @@ The **Priority** tab.
 **Input:** nothing.
 
 **Answer:** `priorities`, each with its `data_type` (`meridian.v1.Price` or
-`meridian.v1.Bar`, `meridian.v1.Trade` or `meridian.v1.Quote`, or from chart 0.1.309 `meridian.v1.Rate`), its `kind` for a price (`close`, `last`, `nav`,
+`meridian.v1.Bar`, `meridian.v1.Trade` or `meridian.v1.Quote`, or `meridian.v1.Rate`), its `kind` for a price (`close`, `last`, `nav`,
 `settlement`; `null` for any other type), its `datasets` first to last, who set it,
 `updated_at_ns`, the delegation and client, and its `note`. A change is
 sent against `updated_at_ns`.
@@ -1165,7 +1165,7 @@ book. No account's positions or orders.
 **Answer:** `accounts`, each with its `account_id`, `base_currency_code`,
 `lot_relief_default` (`first_in_first_out`, `last_in_first_out`,
 `highest_cost`, `lowest_cost` or `average_cost`, empty where not set),
-`waits_for_compliance`, `error_account` and `allocation_account` (added in chart 0.1.305), and `opening_balance_as_of`, the date its opening
+`waits_for_compliance`, `error_account` and `allocation_account`, and `opening_balance_as_of`, the date its opening
 balance stands for, empty for none.
 
 ### `dashboard__set_account_attribute`
@@ -1340,7 +1340,7 @@ The calendars and date rules the deployment holds, one line each at its
 latest version.
 
 **Input:** `cursor`, the `next_cursor` of the page before; `page_size`, 1
-to 200; and, as the instrument store's list takes them (added in chart 0.1.303):
+to 200; and, as the instrument store's list takes them:
 `kind`, one calendar kind, none for every kind; and `query`, text matched,
 ignoring case, on the name and the subject's codes.
 

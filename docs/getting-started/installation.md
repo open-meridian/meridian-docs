@@ -37,8 +37,8 @@ curl -fsSL https://open-meridian.com/install | sh
 That address redirects to the CLI repository's `install.sh`. The long form works the same:
 `curl -fsSL https://raw.githubusercontent.com/open-meridian/meridian-cli/main/install.sh | sh`.
 
-It checks the download against its published checksum and puts `meridian` in `~/.local/bin`. No
-`sudo` is needed. Check it:
+It checks the download against its published checksum and puts `meridian` in `~/.local/bin`, with
+its third-party notices beside it, `meridian.THIRD_PARTY_NOTICES`. No `sudo` is needed. Check it:
 
 ```bash
 meridian --version

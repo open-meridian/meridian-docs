@@ -58,6 +58,12 @@ agent reads results rather than scraping them. `meridian plugin new` writes an
 `AGENTS.md` into each plugin that teaches any agent this loop. See
 [the CLI reference](../api/cli.md).
 
+It can also keep sessions until sign-out, or 400 days after sign-in, instead
+of ending them at 30 minutes idle and 12 hours: set
+`dashboard.sessionsUntilSignOut: true`. Every page says so while it is on.
+Sign-out, a password reset, signing in as someone else and a new sign-in
+still end a session. The chart refuses the value without `development`.
+
 ## What it does not change
 
 - **Grants.** A live plugin may do exactly what its roles allow, approved at

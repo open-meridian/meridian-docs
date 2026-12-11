@@ -6,6 +6,27 @@ What each release changed, newest first. The other pages describe the current re
 
 Each release of the SDK, the interface version it declares, the runtime it needs, and the CLI whose `plugin new` writes a plugin on it. What a plugin's author does to move to it is in [Moving a plugin to a new release](python-sdk.md#moving-a-plugin-to-a-new-release).
 
+!!! note "0.39.0: breaking"
+    open-meridian 0.39.0 keeps interface version `"v31"`. The connectivity
+    `Trader` sends a placement only under the symbol its record holds under
+    the venue's source, valid at the send: another source's symbol, or a
+    ticker as it is, is not sent, and `symbol_of_ticker` is no longer
+    called. `listed_symbols(ticker, venue)` looks a ticker up at the broker.
+    The `Trader` and the listings `Feed` read a ticker only for an asset
+    class in `ticker_asset_classes`, equity by default, and
+    `connectivity.symbol_of` takes the time. Trading shows a pause or a stop
+    in force on each account. Base image
+    `ghcr.io/open-meridian/plugin-python:0.39.0`; chart 0.1.812 or later;
+    from CLI 0.1.68, `plugin new` writes it. See
+    [0.38.2 to 0.39.0](python-sdk.md#0382-to-0390).
+
+!!! note "0.38.2: an addition"
+    open-meridian 0.38.2 lets the connectivity `Trader` and the listings
+    `Feed` name a record holding no symbol by its `ticker`, under the venues
+    in `ticker_venues`. Nothing a plugin calls changed: `meridian plugin
+    migrate` moves only the pins. Base image
+    `ghcr.io/open-meridian/plugin-python:0.38.2`; chart 0.1.812 or later.
+
 !!! note "0.38.1: a fix"
     open-meridian 0.38.1 fixes `meridian plugin migrate`'s step to 0.38.0,
     which now renames a `Delivery` arm or a handler only where the SDK's is
@@ -631,6 +652,55 @@ Each release of the SDK, the interface version it declares, the runtime it needs
 ## Upgrading the chart { #upgrading-the-chart }
 
 What an upgrade from an older chart does on the way, beyond what [Upgrade a deployment](../how-to/upgrade-a-deployment.md) says of the current one.
+
+!!! note "Upgrading from a chart before 0.1.812"
+    Upgrading to chart 0.1.812 keeps the
+    counts a deployment runs: `resilience.profile` stays as it was, and TLS
+    inside the cluster and the WAL archive stay off until you turn them on
+    (below, and
+    [Back up and restore](../how-to/back-up-and-restore.md#keep-a-wal-archive)). Each
+    store's writer reads its own records again once a week, at low priority
+    (`<store>.scrub.intervalDays`, 7; 0 for never), and `meridian status`
+    shows when it last did and anything it found. A database the deployment
+    brought keeps what it was made with: `meridian status` says whether its
+    page checksums are on, and
+    [`--enable-checksums`](../how-to/upgrade-a-deployment.md#to-turn-on-page-checksums) turns them on. With
+    Helm 4, the upgrade passes `--force-conflicts` where Helm last applied
+    the release server-side (see [Plain Helm](../how-to/upgrade-a-deployment.md#plain-helm)).
+
+    **Each component connects as its own database login**
+    (`meridian_lake`, `meridian_bor`, `meridian_instrument`,
+    `meridian_street`, `meridian_conductor` and `meridian_dashboard`), each
+    query held to 5 seconds, so one component's slow query is refused on
+    its own and never holds the database for the rest. The upgrade makes
+    them in a database the deployment brought. For a database you run, its
+    administrator makes them (see
+    [Install a deployment](../getting-started/installation.md)); until
+    then the upgrade's check warns, naming each login missing with the
+    statement that makes it, and each such component connects as the
+    serving role, as before.
+
+    **Load is refused, never crashed on.** Each component works within a
+    budget of its memory limit (`memory.budgetPercent`, 80) and, with it
+    full, refuses a request for load with a time to ask again; past
+    `memory.shedPercent` (90) it cancels its largest request. Each plugin
+    has its share at its sidecar (`sidecar.limits.inFlight`,
+    `requestsPerSecond` and `answerMiB`: 16, 400 and 32 MiB), past which
+    only that plugin is refused; a launch can give one its own (see
+    [Its limits, shards and standby pod](../concepts/plugins.md#its-limits-shards-and-standby-pod)).
+
+    It also brings the [Resilience page and `meridian status --profile`](../concepts/service-levels.md#read-your-profile),
+    a [restore that chooses its timeline and `--to-archive-end`](../how-to/back-up-and-restore.md#restore-to-a-point-in-time),
+    and [gaps and switches to a backup source](../concepts/licences-and-entitlements.md#gaps)
+    on Data sources.
+
+    **Upgrade your plugins first.** Chart 0.1.812 runs interface version
+    v31, and refuses a plugin built on an earlier one at registration: one
+    on SDK 0.37.2 or before. Move each of your plugins with
+    `meridian plugin migrate`, then rebuild and release it (see
+    [0.37.2 to 0.38.0](python-sdk.md#0372-to-0380)), before you
+    upgrade the deployment. After the upgrade, launch each at its new
+    version (see [after an upgrade](../how-to/upgrade-a-deployment.md#after-an-upgrade-relaunch-plugins)).
 
 !!! note "Upgrading from a chart before 0.1.408"
     The upgrade to chart 0.1.408 adds each store's change log, the table a
