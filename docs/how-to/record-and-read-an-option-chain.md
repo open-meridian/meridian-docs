@@ -8,8 +8,7 @@ is in [Listed options and futures](../concepts/listed-options-and-futures.md).
 --8<-- "requirements.md"
 
 The deployment's platform must publish the `TPL-listed-option`
-template. `meridian plugin new` on CLI 0.1.65 writes a plugin on 0.38.0, which
-`meridian plugin migrate` moves to 0.38.1.
+template. `meridian plugin new` on CLI 0.1.69 writes a plugin on 0.39.0.
 
 ## In a data plugin: record the chain
 

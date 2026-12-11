@@ -39,7 +39,7 @@ kubectl config current-context
 meridian doctor
 ```
 
-**Check:** `meridian --version` says 0.1.65 or later, Docker prints a version, and `meridian doctor`
+**Check:** `meridian --version` says 0.1.69 or later, Docker prints a version, and `meridian doctor`
 ends `doctor: nothing here would stop an install`. For each line it marks `stops`, do what it says
 and run it again. If there is no cluster at all, hand over to the person: installing one is
 theirs.
@@ -64,7 +64,7 @@ may ask you to trust this machine's certificate authority, which on macOS asks f
 
 ```bash
 export MERIDIAN_ENROLMENT_CODE=ENR-XXXX-XXXX-XXXX
-meridian up --id DEP-XXXXXXXXXXXXXXXXXXXXXXXXXX --development --no-archive --chart-version 0.1.812
+meridian up --id DEP-XXXXXXXXXXXXXXXXXXXXXXXXXX --development --no-archive --chart-version 0.1.899
 ```
 
 `--development` lets plugins run code as it is written, which nobody has reviewed. Never use it on

@@ -130,9 +130,17 @@ Three rules hold for every page, and `meridian plugin check` checks them (see th
 The theme needs no code. The dashboard hands the page the person's scheme, mode and
 market-direction convention, and the kit applies them.
 
+The session needs no code either. While a page linking the kit is visible,
+the kit tells the plugin's host, which counts it as the person's use (see
+[Sessions](../concepts/access.md#sessions)). Once the session has ended, the
+host answers a script's request with `401` and `Meridian-Session-Ended: true`:
+the kit takes a page shown on its own to sign-in, and a page in a frame keeps
+what it shows and stops reading. A page's own reads can check an answer with
+`Meridian.session.check(response)`.
+
 ## The kit's version
 
-The kit is at 0.13.0. What each version added is in the
+The kit is at 0.18.1. What each version added is in the
 [release notes](../api/release-notes.md#the-python-sdk).
 
 **A 0.x release only adds.** Nothing in the kit is removed or renamed within 0.x, so a page built
@@ -575,7 +583,7 @@ The SDK's role templates (`meridian/roles/<role>/<page>.html`) are drawn from th
 
 ## A site's sections: `om-sidebar` { #a-sites-sections-om-sidebar }
 
-Added in kit 0.13.0. `om-sidebar` draws a site's sections as a grouped
+`om-sidebar` draws a site's sections as a grouped
 left sidebar of plain links: the dashboard's settings are drawn with it,
 and a plugin with many sections of its own may use it too. Its groups are
 data, so a group or an item is added without changing the element:

@@ -140,7 +140,7 @@ parameter that changes its number fixed by that version.
 [`list_measure_definitions`](../api/typed-operations.md#list_measure_definitions)
 answers them, with their parameters, the breakdowns each allows and the
 scale it rounds to. Each is served at version 1, and `pnl` at version 2
-too (from chart 0.1.309); the options measures are
+too; the options measures are
 [below](#options-measures):
 
 | Definition | What it answers | Breakdowns | Scale |

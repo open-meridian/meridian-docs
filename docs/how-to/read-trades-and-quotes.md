@@ -37,8 +37,8 @@ meridian plugin new my-desk
 cd my-desk
 ```
 
-It writes the plugin on open-meridian 0.38.0. It, and a plugin an older CLI wrote,
-moves to 0.38.1 with [`meridian plugin migrate`](../api/cli.md#plugin-migrate), which
+It writes the plugin on open-meridian 0.39.0. A plugin an older CLI wrote
+moves to it with [`meridian plugin migrate`](../api/cli.md#plugin-migrate), which
 works only on what git holds: commit it first. Then, in `pyproject.toml`:
 
 ```toml

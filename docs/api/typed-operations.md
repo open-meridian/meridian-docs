@@ -15,7 +15,7 @@ The operations are generated, not written by hand. One generator reads the inter
 - the sidecar's side of it;
 - the Python methods of the role classes, [`meridian.roles.<role>.Role`](python-sdk.md#role-classes).
 
-This page lists every operation in SDK 0.38.1: holdings ingestion and [the custodian's activity](../concepts/the-custodians-activity.md), the [book of record](../concepts/the-book-of-record.md)'s commands and reads, instrument and venue resolution, [the lake](../concepts/the-lake.md)'s records and reads, [the order path](#the-order-path), [booking](../concepts/booking.md), the [settlement calendars' reads](#settlement-calendars-reads), and the [one-ID model](../concepts/one-id.md)'s reads, [`list_replacements`](#list_replacements), [`list_templates`](#list_templates) and [`read_template`](#read_template), with `reference`'s [`offer_template_fields`](#offer_template_fields); the [analytics component, event groups, bounded lake query and agents' guard](#analytics-and-event-groups); [RFQ quotes, execution costs, rates, liveness and latency](#rfq-costs-rates-and-liveness); [listed options and futures, companies and corporate actions, derived series and saved scenarios, the stale-reference actions permitted, and the filings slice and quality states](#options-companies-and-scenarios); and [factors and an underlying's expirations](#factors-and-expirations), with fixed income's prices and fills. A resolve answers whether its record is provisional. The book refuses an entry missing what it requires, `REFUSAL_REASON_INCOMPLETE`, naming each missing field (see [What the book requires](#what-the-book-requires)). A command naming an order, a placement, a change request or a locate by its ID is admitted on the role's grant and held by the book to the plugin's write scope (see [The order lifecycle](../concepts/the-order-lifecycle.md#a-command-naming-a-record-by-its-id)).
+This page lists every operation in SDK 0.39.0: holdings ingestion and [the custodian's activity](../concepts/the-custodians-activity.md), the [book of record](../concepts/the-book-of-record.md)'s commands and reads, instrument and venue resolution, [the lake](../concepts/the-lake.md)'s records and reads, [the order path](#the-order-path), [booking](../concepts/booking.md), the [settlement calendars' reads](#settlement-calendars-reads), and the [one-ID model](../concepts/one-id.md)'s reads, [`list_replacements`](#list_replacements), [`list_templates`](#list_templates) and [`read_template`](#read_template), with `reference`'s [`offer_template_fields`](#offer_template_fields); the [analytics component, event groups, bounded lake query and agents' guard](#analytics-and-event-groups); [RFQ quotes, execution costs, rates, liveness and latency](#rfq-costs-rates-and-liveness); [listed options and futures, companies and corporate actions, derived series and saved scenarios, the stale-reference actions permitted, and the filings slice and quality states](#options-companies-and-scenarios); and [factors and an underlying's expirations](#factors-and-expirations), with fixed income's prices and fills. A resolve answers whether its record is provisional. The book refuses an entry missing what it requires, `REFUSAL_REASON_INCOMPLETE`, naming each missing field (see [What the book requires](#what-the-book-requires)). A command naming an order, a placement, a change request or a locate by its ID is admitted on the role's grant and held by the book to the plugin's write scope (see [The order lifecycle](../concepts/the-order-lifecycle.md#a-command-naming-a-record-by-its-id)).
 
 Three calls every plugin may make are in the Python SDK rather than here: reading the [prepared change](python-sdk.md#prepared) a page was opened from (`ReadPreparedCall`), saving [a person's own settings](python-sdk.md#own_settings) (`SetOwnSettings`), and calling one of the plugin's own acts as the [service account](../concepts/service-accounts.md) its role runs as (`CallAsServiceAccount`, offered as [`meridian.runs_as`](python-sdk.md#runs_as)). Where the dashboard makes such an act, its route is reached with a service account's claims and sends what it sends for a person, `acting_for` the header it received (see [Acting for a person](#acting-for-a-person)); the book records the service account and its owner as the entry's actor.
 
@@ -1038,7 +1038,7 @@ async def resolve_identifier(
 | `currency` | `str` | no | Narrows a symbol match. |
 | `stated_asset_class`, `stated_currency`, `stated_description` | `AssetClass`, `str`, `str` | no | What the plugin's source states of the security, where it states it, and nothing it would have to guess. Kept on the record as offers from this instance, in force only when a person accepts them. Not stated is unspecified or empty. `stated_currency` is an ISO 4217 code. |
 | `stated_instrument_type` | `InstrumentType` | no | Its type within the stated class, where the source says it: a custodian's sweep fund is a money market fund. |
-| `stated_binary_event_contract` | `BinaryEventContract` | no | A data plugin's event contract's terms as its venue states them: its payout, close, bounds and `category`, the payout left unset where the venue gives none. The store records the category the first time it sees the contract, sourced to the plugin; every other term, and a category unlike the one held, is offered, in force only when a person accepts it. A term out of bounds is refused naming `stated_binary_event_contract.<field>`. `meridian.roles.data.event_contracts` states it for a venue's contracts. Added in SDK 0.36.0. |
+| `stated_binary_event_contract` | `BinaryEventContract` | no | A data plugin's event contract's terms as its venue states them: its payout, close, bounds and `category`, the payout left unset where the venue gives none. The store records the category the first time it sees the contract, sourced to the plugin; every other term, and a category unlike the one held, is offered, in force only when a person accepts it. A term out of bounds is refused naming `stated_binary_event_contract.<field>`. `meridian.roles.data.event_contracts` states it for a venue's contracts. |
 
 **Returns** `ResolveIdentifierResult`:
 
@@ -2135,7 +2135,7 @@ latest = await role.list_quotes(subjects=held)      # BTC in USD and in USDC on 
 
 ## An event contract's outcomes { #outcomes }
 
-Added in SDK 0.27.0. This operation is `preview`. A data plugin
+This operation is `preview`. A data plugin
 records an event contract's outcome, and prices' readers and `operations`
 read it. See
 [An event contract's outcome](../concepts/the-lake.md#an-event-contracts-outcome).
@@ -2205,8 +2205,7 @@ async def list_datasets(self) -> ListDatasetsResult
 
 **Returns** `ListDatasetsResult`: `datasets`, each a [`DatasetRef`](#datasetref); `licences`, each dataset's licence enforced; and `entitlements`, the plugin's own.
 
-Each `DatasetRef` carries `closed_day_count` and `outside_coverage_count`
-(added in chart 0.1.303), and `declared_delay_ns`, `stale_after_ns` and
+Each `DatasetRef` carries `closed_day_count` and `outside_coverage_count`, and `declared_delay_ns`, `stale_after_ns` and
 `liveness` (see
 [Data age and liveness](../concepts/data-age-and-liveness.md)).
 
@@ -2214,7 +2213,7 @@ Each `DatasetRef` carries `closed_day_count` and `outside_coverage_count`
 
 ## `list_source_priorities` { #list_source_priorities }
 
-This operation is `preview`. Reads the order a default read takes its sources in: for each data type, and for prices each kind, the datasets first to last. Added in SDK 0.36.0.
+This operation is `preview`. Reads the order a default read takes its sources in: for each data type, and for prices each kind, the datasets first to last.
 
 ```python
 async def list_source_priorities(self) -> ListSourcePrioritiesResult
@@ -2531,7 +2530,7 @@ mapped on that plugin for another account is refused.
 
 ### `accept_execution` { #accept_execution }
 
-Added in SDK 0.27.0. The `ems` accepts 1 to 500
+The `ems` accepts 1 to 500
 unmatched executions of one account, instrument, side, connectivity plugin
 and trade date to an order, for a person or its service account. See
 [Venue-originated fills](../concepts/the-order-lifecycle.md#venue-originated-fills).
@@ -2550,7 +2549,7 @@ Refused `REFUSAL_REASON_EXECUTION_STATE`, `_EXECUTIONS_DIFFER`,
 
 ### `dont_know_execution` { #dont_know_execution }
 
-Added in SDK 0.27.0. The `ems` answers 1 to 500
+The `ems` answers 1 to 500
 unmatched executions DK (`execution_ids`), with a `reason`, a `DkReason`
 (`unknown_instrument`, `wrong_side`, `quantity_exceeds_order`,
 `no_matching_order`, `price_exceeds_limit`, `calculation_difference`,
@@ -2561,7 +2560,7 @@ keeping `dk_reason` and `dk_text`, and the `journal` reference. Refused
 
 ### `report_value_date_roll` { #report_value_date_roll }
 
-Added in SDK 0.27.0. A connectivity plugin
+A connectivity plugin
 reports its venue's roll of an account's spot position in a pair to the
 next value date. See
 [A venue's value-date roll](../concepts/the-order-lifecycle.md#a-venues-value-date-roll).
@@ -2585,13 +2584,13 @@ a new date not after the old, is refused `invalid`, naming the field.
 
 ## Booking and the one-ID model's operations { #booking-and-one-id-operations }
 
-Added in SDK 0.28.0. Every one is `preview`. A command acting for
+Every one is `preview`. A command acting for
 a person takes `acting_for`, as the order path's do. See [Booking](../concepts/booking.md) and
 [One ID per instrument](../concepts/one-id.md).
 
 ### `set_allocation_instruction` { #set_allocation_instruction }
 
-`portfolio`, or `operations` for a client's instruction, or from chart 0.1.309 the `oms`, amends an order's
+`portfolio`, or `operations` for a client's instruction, or the `oms`, amends an order's
 allocation instruction: `order_id`, `allocation_instruction` (its lines,
 each an account with its amount or weight and its sleeve) and `reason`.
 **Returns** the order. Refused `REFUSAL_REASON_ORDER_STATE` where an
@@ -2767,7 +2766,7 @@ naming `spot.at_ns`.
 
 ## The analytics component, event groups and the agents' guard { #analytics-and-event-groups }
 
-Added in SDK 0.31.0. Every one is `preview`. They serve
+Every one is `preview`. They serve
 [the analytics component](../concepts/the-analytics-component.md),
 [event groups](../concepts/event-groups.md),
 [the agents' guard](../concepts/the-agents-guard.md) and the lake's bounded
@@ -2946,7 +2945,7 @@ async def run_job(self, *, job: Job | None = None) -> RunJobResult
 | `inputs` | The book's watermark (`book_at`), the lake's as-of (`lake_as_of_ns`) and the source choice (`sources`), one for the whole job; unset, now and the deployment's source priority |
 | `measures` | Each a `MeasureRef`: a `definition` and `version` the component serves, its `breakdowns`, and for `resolution_payoff` and `implied_distribution` its `event_group_id` |
 | `what_if` | Optionally, trades added to one of the job's accounts (`account_id`, `trades`: each an instrument, a side, a quantity and an assumed price or none), answered beside the base |
-| `standing` | `True` for a [standing job](../concepts/the-analytics-component.md#a-standing-job), its inputs live, each measure naming its `refresh` (`per_change`, or `cadence` with `cadence_ns` and `material_move_bp`). A watermark, as-of, business date or what-if beside it is refused naming `standing`; a measure with no refresh where its definition states none, naming its `refresh`; one past the coordinator's `analytics.standing.most`, naming `standing`. Added in SDK 0.36.0 |
+| `standing` | `True` for a [standing job](../concepts/the-analytics-component.md#a-standing-job), its inputs live, each measure naming its `refresh` (`per_change`, or `cadence` with `cadence_ns` and `material_move_bp`). A watermark, as-of, business date or what-if beside it is refused naming `standing`; a measure with no refresh where its definition states none, naming its `refresh`; one past the coordinator's `analytics.standing.most`, naming `standing`. |
 
 A job the component cannot answer at all is refused `invalid`, naming the
 field under `job.`: no account, no measure, a definition or version not
@@ -3089,7 +3088,7 @@ whether the figures are the same.
 
 ## RFQ quotes, execution costs, rates, liveness and latency { #rfq-costs-rates-and-liveness }
 
-Added in SDK 0.32.0. Every one is `preview`. They serve
+Every one is `preview`. They serve
 [placements and RFQ quotes](../concepts/placement-types-and-rfq-quotes.md),
 [execution costs](../concepts/execution-costs.md),
 [the lake's rates](../concepts/rates.md) and
@@ -3365,7 +3364,7 @@ only the accounts its read scope holds. What each row says is in
 
 ## Listed options and futures, companies, derived series and scenarios { #options-companies-and-scenarios }
 
-Added in SDK 0.33.0. Every one is `preview`. They serve
+Every one is `preview`. They serve
 [listed options and futures](../concepts/listed-options-and-futures.md)
 (a chain's series and statistics, a series asked for, and the lifecycle
 events in the book), [companies and corporate actions](../concepts/companies-and-corporate-actions.md),
@@ -3386,7 +3385,7 @@ come with them, heard through [their role classes' `on_<event>` methods](python-
 **`SubjectRef` carries its role.** A row's subject
 may name its role (`subject`, `holder`, `held`, `issuer`,
 `reporting_owner`, `filer`, `underlying`, `rater`), and a read naming a
-subject in a role answers only rows naming it so. From SDK 0.33.0 every
+subject in a role answers only rows naming it so. Every
 typed operation takes `meridian.SubjectRef`, the SDK's own, and refuses the
 wire's.
 
@@ -5047,7 +5046,7 @@ A dataset as a lake answer names it, once: `dataset`, `instance_id`, `vendor`, `
 
 ### `Outcome` { #outcome-type }
 
-Added in SDK 0.27.0. An event contract's outcome, `meridian.Outcome(...)`, a frozen dataclass, keyword only. See [An event contract's outcome](../concepts/the-lake.md#an-event-contracts-outcome).
+An event contract's outcome, `meridian.Outcome(...)`, a frozen dataclass, keyword only. See [An event contract's outcome](../concepts/the-lake.md#an-event-contracts-outcome).
 
 | Field | Meaning |
 |---|---|

@@ -11,8 +11,8 @@ and holds it to the suite. How a person then uses it is
 --8<-- "requirements.md"
 
 `meridian plugin new
---role data` writes this template on the role's common part, on SDK 0.38.0.
-It, and a plugin made by an older CLI, moves to 0.38.1 with
+--role data` writes this template on the role's common part, on SDK 0.39.0.
+A plugin made by an older CLI moves to it with
 [`meridian plugin migrate`](../api/cli.md#plugin-migrate), then maps any new
 cases as [below](#hold-it-to-the-suite).
 
@@ -23,7 +23,7 @@ meridian plugin new my-prices --role data
 cd my-prices
 ```
 
-It writes a whole plugin holding `data`, pinned to `open-meridian==0.38.0`,
+It writes a whole plugin holding `data`, pinned to `open-meridian==0.39.0`,
 that puts a stand-in vendor's daily closes and bars into the lake:
 
 | File | What it is |
@@ -42,7 +42,7 @@ conversion, and the Datasets page fills its rows from what it kept
 `.event_contracts` do a venue's whole work for a venue listing pairs or
 binary event contracts, with their pages and the checks a plugin runs
 (`meridian.roles.data.testing`); a venue of event contracts also reports
-how it groups them by event (see [Event groups](../concepts/event-groups.md)). A plugin made by an older CLI moves to the latest SDK, 0.38.1, with
+how it groups them by event (see [Event groups](../concepts/event-groups.md)). A plugin made by an older CLI moves to the latest SDK, 0.39.0, with
 `meridian plugin migrate`; see
 [Each role's common logic](../api/python-sdk.md#each-roles-common-logic).
 
@@ -365,13 +365,12 @@ not presented, with why. See
 [Record and read an option chain](record-and-read-an-option-chain.md).
 `meridian.roles.data.testing`'s `PAIRS_NOT_PRESENTED`,
 `EVENT_CONTRACTS_NOT_PRESENTED` and `RATES_NOT_PRESENTED` name what each
-kind of venue never presents; from SDK 0.32.2 `RATES_NOT_PRESENTED` leaves
+kind of venue never presents; `RATES_NOT_PRESENTED` leaves
 `records-a-datasets-liveness` for a polled plugin to present or name.
 
 **Liveness and delay.** A dataset that is delayed declares it,
 `DatasetDeclaration(declared_delay_ns=...)`; a stream that sends only on
-change records its heartbeats with `Wants.liveness`, as a pairs feed and,
-from SDK 0.32.3, a listings feed do for their live datasets; and the plugin
+change records its heartbeats with `Wants.liveness`, as a pairs feed and a listings feed do for their live datasets; and the plugin
 declares `meridian.dataset_thresholds()` for its admin to set each
 dataset's staleness. See
 [Data age and liveness](../concepts/data-age-and-liveness.md).

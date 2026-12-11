@@ -44,13 +44,13 @@ new or changed in the last two releases with one line ("Added in SDK
 with the CLI's `plugin migrate` step table. An upgrade fact a page drops
 goes there first.
 
-Today they describe interface version v31, which chart 0.1.812 runs (core
-3b050e4f): renamed events, reads and fields (`OrderChangedEvent`,
-`list_accounts`, `watermark`) and the deprecated request fields removed.
-CLI 0.1.65 (`meridian stop` and `start`, `status --wide`, global `-q` and
-`-v`; new plugins on SDK 0.38.0). SDK 0.38.1 (the interface's names, and
-`meridian plugin migrate`'s step to them), with kit 0.16.0 and `boundaries/`
-vendored from meridian-schema 9241fcb. The plugins are as the Integrations
+Today they describe interface version v31, which chart 0.1.899 runs (core
+5a2d2343): a visible page keeps a session alive, with a warning and Stay
+signed in; each pod holding a volume runs as a user that isn't root; the
+broker on NATS 2.14.10. CLI 0.1.69 (each binary's third-party notices; new
+plugins on SDK 0.39.0). SDK 0.39.0 (the connectivity `Trader` sends only the
+symbol a record holds under its venue's source), with kit 0.18.1 and
+`boundaries/` vendored from meridian-schema 9241fcb. The plugins are as the Integrations
 page lists them (integrations/released.json). What each SDK release added is
 in the release notes.
 The tutorials were walked on CLI 0.1.36 and SDK 0.21.0. A page describes

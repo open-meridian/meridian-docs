@@ -16,7 +16,7 @@ such as Homebrew's on macOS (`externally-managed-environment`).
 |---|---|
 | PyPI name | `open-meridian` |
 | Import name | `meridian` |
-| Version | 0.38.1 |
+| Version | 0.39.0 |
 | Python | 3.11 or newer |
 | Dependencies | `grpcio>=1.68,<2`, `protobuf>=5.28,<7`, `jinja2>=3.1,<4` (for [pages](#pages)) |
 | Licence | Apache-2.0 |
@@ -24,7 +24,7 @@ such as Homebrew's on macOS (`externally-managed-environment`).
 !!! warning "Not `meridian-sdk`"
     The PyPI package `meridian-sdk` belongs to an unrelated company. Don't install it.
 
-A plugin pins the SDK exactly, `open-meridian==0.38.1`, in its `pyproject.toml`. The sidecar it runs beside speaks one version of the interface, and a version range would let a rebuild pick up another. Its `Dockerfile` builds on the base image for the same version, `ghcr.io/open-meridian/plugin-python:0.38.1`, so move the two together: [`meridian plugin migrate`](cli.md#plugin-migrate) moves both, and rewrites the plugin's code where a release changed what it calls (see [Moving a plugin to a new release](#moving-a-plugin-to-a-new-release)). CLI 0.1.65's `meridian plugin new` writes a plugin pinned to 0.38.0; `meridian plugin migrate` moves it to 0.38.1, which runs on chart 0.1.812.
+A plugin pins the SDK exactly, `open-meridian==0.39.0`, in its `pyproject.toml`. The sidecar it runs beside speaks one version of the interface, and a version range would let a rebuild pick up another. Its `Dockerfile` builds on the base image for the same version, `ghcr.io/open-meridian/plugin-python:0.39.0`, so move the two together: [`meridian plugin migrate`](cli.md#plugin-migrate) moves both, and rewrites the plugin's code where a release changed what it calls (see [Moving a plugin to a new release](#moving-a-plugin-to-a-new-release)). CLI 0.1.69's `meridian plugin new` writes a plugin pinned to 0.39.0, which runs on chart 0.1.899.
 
 | Optional extra | Installs | For |
 |---|---|---|
@@ -94,7 +94,7 @@ A version registers exactly the declaration it was uploaded with (see [The whole
 | `ActivityKind`, `ActivityRef` | generated protobuf enum and message | [Typed operations](typed-operations.md#activitykind) |
 | `DatasetDeclaration` | frozen dataclass | [A data plugin's catalogue](#a-data-plugins-catalogue) |
 | `Price`, `Bar`, `ObservationMeta`, `SourceTime` | frozen dataclasses | [Typed operations](typed-operations.md#price) |
-| `SubjectRef` | frozen dataclass | A row's subject: its `entity_id`, and from SDK 0.33.0 its `role`. Changed in SDK 0.33.0: the typed operations take this only, never the wire's (see [0.32.3 to 0.33.0](#0323-to-0330)) |
+| `SubjectRef` | frozen dataclass | A row's subject: its `entity_id`, and its `role`. The typed operations take this only, never the wire's (see [0.32.3 to 0.33.0](#0323-to-0330)) |
 | `ObservationMode`, `PriceKind`, `PriceBasis`, `SourceTimeKind`, `UnansweredReason`, `VenueKind`, `Source`, `SourceChoice`, `DatasetRef`, `Unanswered`, `VenueRecord` | generated protobuf enums and messages | [Typed operations](typed-operations.md#types), the lake's |
 | `Trade`, `TradeAttributes`, `Eligibility`, `Quote` | frozen dataclasses | [Typed operations](typed-operations.md#trade) |
 | `Aggressor`, `Eligible`, `TradeCharacteristic`, `QuoteCharacteristic` | generated protobuf enums | [Typed operations](typed-operations.md#tradecharacteristic) |
@@ -106,17 +106,17 @@ A version registers exactly the declaration it was uploaded with (see [The whole
 | `AlgorithmDeclaration` | frozen dataclass | [Algorithms](#algorithms): one algorithm a version declares |
 | `OrderLink`, `OrderChange`, `PlacementChange`, `AllocationInstruction`, `AllocationLine`, `Leg`, `Party`, `ReceiptQuote`, `StrategyInstruction`, `Finality`, `Fee`, `LocateAnswer`, `LocateUse`, `VenueCatalogue`, `VenueOrderType`, `VenueStrategy`, `StrategyParameter`, `VenueEligibility`, `Actor` | frozen dataclasses and a generated protobuf message | [The order path](#the-order-path) |
 | `DateBasis`, `DateCheck`, `DateRuleRef`, `SettlementDateInputs`, `SpotDateInputs`, `TenorDateInputs`, `Tenor`, `RollInputs`, `BusinessDayInputs` | frozen dataclasses and generated protobuf messages | [Settlement calendars](#settlement-calendars) |
-| `Outcome`, `OutcomeDetermination`, `OutcomeStage` | frozen dataclass, generated protobuf enums | [Outcomes](#outcomes). Added in SDK 0.27.0 |
-| `settings`, `setting`, `environment`, `sample_data` | decorator, functions | [Typed settings](#typed-settings); `account_currency` added in SDK 0.27.0 |
-| `session_ceilings`, `ceilings_from`, `dataset_thresholds`, `stale_reference_action`, `stale_reference_after` | functions | [Typed settings](#typed-settings): latency's and staleness's settings. Added in SDK 0.32.0 |
-| `quality_thresholds` | function | [Typed settings](#typed-settings): a signal's outlier thresholds. Added in SDK 0.33.0 |
-| `ListedSeries`, `Statistic`, `QuoteAtTrade`, `SeriesWant`, `LifecycleEvent`, `LifecycleDelivery`, `DerivedSeries`, `SavedScenario`, `Scenario`, `ScenarioAxis`, `ScenarioSet`, `Shock`, `ShockBucket`, `UnitValue` | frozen dataclasses | [Helpers](#helpers) and [Listed options and futures](typed-operations.md#options-companies-and-scenarios). Added in SDK 0.33.0 |
-| `Filing`, `ReportedFact`, `HoldingsReport`, `Holding`, `CorporateActionAnnounced`, `RatingAction`, `QualityAssessment` | frozen dataclasses | [The filings slice and quality states](#the-filings-slice-and-quality-states). Added in SDK 0.33.0 |
-| `RefusedSetting` | frozen dataclass | [`Settings`](#settings): a saved value this version cannot read. Added in SDK 0.31.1 |
-| `analytics`, `Job`, `WhatIf`, `WhatIfTrade`, `ComputedAs`, `NotEvaluatedReason`, `ScenarioKey`, `ScenarioKind`, `PricedUnit`, `Sensitivity` | module, generated protobuf messages and enums | The analytics component and a pricing plugin's answers; see [The analytics component's operations](typed-operations.md#analytics-and-event-groups) and [a standing job](../concepts/the-analytics-component.md#a-standing-job). Added in SDK 0.31.0 |
-| `MeasureRef` | frozen dataclass | A measure a `Job`, a `DerivedSeries` or a `CorporateActionAnnounced` names: its `definition`, `version` and, in a standing job, its `refresh`, `cadence_ns` and `material_move_bp`. `analytics.measure(...)` answers the wire's, which `analytics.job` takes. Added in SDK 0.36.0 |
-| `EventGroups`, `EventGroup`, `EventGroupFlag` | class, generated protobuf message and enum | Event groups; see [`list_event_groups`](typed-operations.md#list_event_groups). Added in SDK 0.31.0 |
-| `reached_environment`, `is_demo`, `connection_badge` | functions | The agents' demo-only guard; see [Typed settings](#typed-settings). Added in SDK 0.31.0 |
+| `Outcome`, `OutcomeDetermination`, `OutcomeStage` | frozen dataclass, generated protobuf enums | [Outcomes](#outcomes). |
+| `settings`, `setting`, `environment`, `sample_data` | decorator, functions | [Typed settings](#typed-settings); `account_currency` |
+| `session_ceilings`, `ceilings_from`, `dataset_thresholds`, `stale_reference_action`, `stale_reference_after` | functions | [Typed settings](#typed-settings): latency's and staleness's settings. |
+| `quality_thresholds` | function | [Typed settings](#typed-settings): a signal's outlier thresholds. |
+| `ListedSeries`, `Statistic`, `QuoteAtTrade`, `SeriesWant`, `LifecycleEvent`, `LifecycleDelivery`, `DerivedSeries`, `SavedScenario`, `Scenario`, `ScenarioAxis`, `ScenarioSet`, `Shock`, `ShockBucket`, `UnitValue` | frozen dataclasses | [Helpers](#helpers) and [Listed options and futures](typed-operations.md#options-companies-and-scenarios). |
+| `Filing`, `ReportedFact`, `HoldingsReport`, `Holding`, `CorporateActionAnnounced`, `RatingAction`, `QualityAssessment` | frozen dataclasses | [The filings slice and quality states](#the-filings-slice-and-quality-states). |
+| `RefusedSetting` | frozen dataclass | [`Settings`](#settings): a saved value this version cannot read. |
+| `analytics`, `Job`, `WhatIf`, `WhatIfTrade`, `ComputedAs`, `NotEvaluatedReason`, `ScenarioKey`, `ScenarioKind`, `PricedUnit`, `Sensitivity` | module, generated protobuf messages and enums | The analytics component and a pricing plugin's answers; see [The analytics component's operations](typed-operations.md#analytics-and-event-groups) and [a standing job](../concepts/the-analytics-component.md#a-standing-job). |
+| `MeasureRef` | frozen dataclass | A measure a `Job`, a `DerivedSeries` or a `CorporateActionAnnounced` names: its `definition`, `version` and, in a standing job, its `refresh`, `cadence_ns` and `material_move_bp`. `analytics.measure(...)` answers the wire's, which `analytics.job` takes. |
+| `EventGroups`, `EventGroup`, `EventGroupFlag` | class, generated protobuf message and enum | Event groups; see [`list_event_groups`](typed-operations.md#list_event_groups). |
+| `reached_environment`, `is_demo`, `connection_badge` | functions | The agents' demo-only guard; see [Typed settings](#typed-settings). |
 | `CallerMiddleware` | ASGI middleware | [`CallerMiddleware`](#callermiddleware) |
 | `MeridianError`, `Refused`, `NoSidecar`, `NotRegistered`, `NotGranted`, `CallFailed`, `NotLinked`, `CommandRefused` | exceptions | [Exceptions](#exceptions) |
 | `DEFAULT_ADDRESS` | `str` | `"127.0.0.1:9191"`, where a sidecar listens |
@@ -147,7 +147,7 @@ The plugin's process, until it is stopped. `run_async` takes the same arguments 
 5. serves `pages` on `port`, reports the plugin healthy, and reads `figures` on every heartbeat;
 6. when stopped, cancels the runs, calls each `on_stop` and leaves.
 
-**When its sidecar is lost** after it registered, it stops the classes as a stop does (`on_stop`, their `run`s cancelled) and waits in the same process for the sidecar to register it again, then starts them afresh; it never exits for a lost sidecar, and the pod is not ready while it waits. A sidecar restarted on its own is one lost, as is one whose shard was taken over. A standby pod's plugin waits the same way at its start: its sidecar registers it only once it holds a shard's lease, so its classes start then. Starting afresh calls `on_start` again on the same objects, after their `on_stop`: set there what a class holds for a serving, since what an earlier one left in it is not to be trusted. A plugin that connects by hand with [`meridian.connect`](#connect) is not registered again: use `run`. Added in SDK 0.37.0.
+**When its sidecar is lost** after it registered, it stops the classes as a stop does (`on_stop`, their `run`s cancelled) and waits in the same process for the sidecar to register it again, then starts them afresh; it never exits for a lost sidecar, and the pod is not ready while it waits. A sidecar restarted on its own is one lost, as is one whose shard was taken over. A standby pod's plugin waits the same way at its start: its sidecar registers it only once it holds a shard's lease, so its classes start then. Starting afresh calls `on_start` again on the same objects, after their `on_stop`: set there what a class holds for a serving, since what an earlier one left in it is not to be trusted. A plugin that connects by hand with [`meridian.connect`](#connect) is not registered again: use `run`.
 
 A plugin holding no role passes `roles=[]`. State the classes share is passed to each: `roles=[Lake(state), Trading(state)]`.
 
@@ -225,10 +225,10 @@ DECLARATION = meridian.Declaration(
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `settings` | sequence of `Setting`, or a class decorated `@meridian.settings` | `()` | The settings it declares. See [Typed settings](#typed-settings). |
-| `interface` | `Interface` or `None` | `None` | Its pages, and the tools their typed routes make. Added in SDK 0.29.0. |
-| `reads_external_accounts` | `bool` | `False` | Whether it reads accounts at an external source. Added in SDK 0.29.0. |
-| `documentation` | `str`, path or `None` | `None` | The folder holding its documentation, relative to where the plugin runs: `"docs"`, which is `/plugin/docs` in its image. Each section, `overview.md`, `setup.md`, `troubleshooting.md`, `terms.md` and `pages.md`, is named in the declaration by its `sha256:` digest and its size, 1 to 65,536 bytes, 256 KiB in all. The SDK reads and digests the files and parses no Markdown. See [Write a plugin's documentation](../how-to/write-a-plugins-documentation.md). Added in SDK 0.29.0. |
-| `affirmation_deadline` | `int` | `0` | An operations plugin's deadline, in minutes after midnight in the deployment's time zone, 1 to 1440, by which the firm allocates, confirms and affirms its trades; a held booking's alert falls due then. `0` declares none; refused on a plugin not holding `operations`. Added in SDK 0.29.0. |
+| `interface` | `Interface` or `None` | `None` | Its pages, and the tools their typed routes make. |
+| `reads_external_accounts` | `bool` | `False` | Whether it reads accounts at an external source. |
+| `documentation` | `str`, path or `None` | `None` | The folder holding its documentation, relative to where the plugin runs: `"docs"`, which is `/plugin/docs` in its image. Each section, `overview.md`, `setup.md`, `troubleshooting.md`, `terms.md` and `pages.md`, is named in the declaration by its `sha256:` digest and its size, 1 to 65,536 bytes, 256 KiB in all. The SDK reads and digests the files and parses no Markdown. See [Write a plugin's documentation](../how-to/write-a-plugins-documentation.md). |
+| `affirmation_deadline` | `int` | `0` | An operations plugin's deadline, in minutes after midnight in the deployment's time zone, 1 to 1440, by which the firm allocates, confirms and affirms its trades; a held booking's alert falls due then. `0` declares none; refused on a plugin not holding `operations`. |
 | `not_carried` | sequence | `()` | What it receives and does not carry. See [Keep what your custody plugin converts](../how-to/keep-what-the-edge-converts.md). |
 | `storage` | `Storage` or `None` | `None` | The storage an edge plugin asks for. See [The archive](#the-archive). |
 | `catalogue` | sequence of `DatasetDeclaration` | `()` | A data plugin's datasets. See [A data plugin's catalogue](#a-data-plugins-catalogue). |
@@ -244,7 +244,7 @@ A plugin writes one class per role it holds. Each extends its role's base, `meri
 
 - **Its acts are its methods**, one per [typed operation](typed-operations.md) its role makes: `await self.record_prices(...)`. An act two roles hold is the same call from either class, and core checks every act against the plugin's declared roles and grants.
 - **Its events are `on_<event>` methods**, one per row its role hears, named from the row (`on_observations_wanted`, `on_activity_re_resolved`). The ones its role's suite requires are abstract, so a class missing one is refused when it is made, naming the role and the event. An optional one is heard only where the class overrides it, and a row no class hears is never asked of the sidecar. See [Events](#events).
-- **Its lifecycle**: `on_start()`, once the plugin has registered and before the stream opens; `run()`, its long-running work, started after every class's `on_start`, and restarted after a backoff when it fails, the failure logged and said on the plugin's health; `on_stop()`, when the plugin stops, or its sidecar is lost. Registered again after a lost sidecar, `on_start()` is called again on the same object (changed in SDK 0.37.0). Read the plugin's storage here, never earlier: on a shard, `edge.storage_dir()` is known only once registered (see [`edge.storage_dir()`](#instance_storage_dir)).
+- **Its lifecycle**: `on_start()`, once the plugin has registered and before the stream opens; `run()`, its long-running work, started after every class's `on_start`, and restarted after a backoff when it fails, the failure logged and said on the plugin's health; `on_stop()`, when the plugin stops, or its sidecar is lost. Registered again after a lost sidecar, `on_start()` is called again on the same object. Read the plugin's storage here, never earlier: on a shard, `edge.storage_dir()` is known only once registered (see [`edge.storage_dir()`](#instance_storage_dir)).
 - **What it hears**: `seed` (a class attribute, `True` by default; `False` where its `on_start` reads the store itself), `subjects()`, the lake's subjects it hears, read when the stream opens, and `self.hear_again()` when they change, which opens the one stream again and catches up as after a broken stream.
 - **The connection**, `self.plugin`: what is the whole plugin's, never a role's. See [The connection](#plugin).
 
@@ -514,16 +514,16 @@ A role class hears the rows its role hears through its `on_<event>` methods, one
 | `on_quotes_recorded` | `QuotesRecorded` | A `QuotesRecordedEvent`: one [`Quote`](typed-operations.md#quote), in `quote`, latest value first per subject, dataset, venue and asset. Heard by `signal` and `ems`. Caught up by [`list_quotes`](typed-operations.md#list_quotes). `preview`. | W10.5 |
 | `on_order_changed` | `OrderChanged` | An `OrderChangedEvent`: the order whole, with what changed. Heard by `oms`, `ems`, `compliance`, `portfolio`, `operations` and `reporting` within their read scopes. Caught up by [`list_orders`](typed-operations.md#list_orders). `preview`. | W11.13 |
 | `on_placement_changed` | `PlacementChanged` | A `PlacementChangedEvent`: the placement whole, with its own change requests (`placement.change_requests`). Heard by the `ems`, `oms` and `compliance` within scope, and by the connectivity plugin it names alone of its role. `preview`. | W11.13 |
-| `on_execution_recorded` | `ExecutionRecorded` | An `ExecutionRecordedEvent`: an execution, never edited; a bust or correction is another, naming the one it supersedes. Heard by the order's hearers, by the connectivity plugin that reported it too (added in SDK 0.27.0), and an unmatched one by the `ems` linked to it. `preview`. | W11.13 |
+| `on_execution_recorded` | `ExecutionRecorded` | An `ExecutionRecordedEvent`: an execution, never edited; a bust or correction is another, naming the one it supersedes. Heard by the order's hearers, by the connectivity plugin that reported it too, and an unmatched one by the `ems` linked to it. `preview`. | W11.13 |
 | `on_unplaced_fact_recorded` | `UnplacedFactRecorded` | An `UnplacedFactRecordedEvent`: a venue's fact the book could not place, with its reason. Heard by `operations`. `preview`. | W11.13 |
 | `on_trading_instruction_changed` | `TradingInstructionChanged` | A `TradingInstructionChangedEvent`: an instruction set, whatever the plugin's accounts. Heard by `oms`, `ems`, `connectivity`, `portfolio` and `compliance`; caught up by [`list_trading_instructions`](typed-operations.md#list_trading_instructions), a read naming no account. `preview`. | W11.16 |
 | `on_locate_changed` | `LocateChanged` | A `LocateChangedEvent`: a locate and its uses. Heard by `compliance`, the `oms` and `portfolio`; caught up by [`list_locates`](typed-operations.md#list_locates). `preview`. | W11.18 |
-| `on_outcomes_recorded` | `OutcomesRecorded` | An `OutcomesRecordedEvent`: one [`Outcome`](#outcomes), in `outcome`, every version, never conflated, for a subject the class's `subjects()` names. Heard by `reporting`, `portfolio`, `compliance`, `signal` and `operations`; caught up by [`list_outcomes`](typed-operations.md#list_outcomes) after the watermark last seen. Added in SDK 0.27.0; `preview`. | W10.5 |
+| `on_outcomes_recorded` | `OutcomesRecorded` | An `OutcomesRecordedEvent`: one [`Outcome`](#outcomes), in `outcome`, every version, never conflated, for a subject the class's `subjects()` names. Heard by `reporting`, `portfolio`, `compliance`, `signal` and `operations`; caught up by [`list_outcomes`](typed-operations.md#list_outcomes) after the watermark last seen. `preview`. | W10.5 |
 | `on_report_venue_catalogue` | `ReportVenueCatalogue` | A `VenueCatalogueEvent`: a connectivity plugin's venue catalogue for one venue account code, latest per plugin and code. Heard by the `ems` and the `oms`; read again with [`read_venue_catalogue`](typed-operations.md#read_venue_catalogue) on start and after a loss. `preview`. | W11.20 |
-| `on_rates_recorded` | `RatesRecorded` | A `RatesRecordedEvent`: a [rate](#rates), conflated, the latest per subject, dataset, kind, tenor, maturity and convention, for a subject the class's `subjects()` names. Heard by `reporting`, `portfolio`, `compliance` and `signal`; caught up by [`list_rates`](typed-operations.md#list_rates). Added in SDK 0.32.0 |
-| `on_liveness_recorded` | `LivenessRecorded` | A `LivenessRecordedEvent`: a dataset's latest sign of life per venue, conflated; `roles.Liveness().heard` keeps it. Heard by `reporting`, `portfolio`, `compliance`, `signal` and the `ems`; caught up by [`list_datasets`](typed-operations.md#list_datasets). Added in SDK 0.32.0 |
+| `on_rates_recorded` | `RatesRecorded` | A `RatesRecordedEvent`: a [rate](#rates), conflated, the latest per subject, dataset, kind, tenor, maturity and convention, for a subject the class's `subjects()` names. Heard by `reporting`, `portfolio`, `compliance` and `signal`; caught up by [`list_rates`](typed-operations.md#list_rates). |
+| `on_liveness_recorded` | `LivenessRecorded` | A `LivenessRecordedEvent`: a dataset's latest sign of life per venue, conflated; `roles.Liveness().heard` keeps it. Heard by `reporting`, `portfolio`, `compliance`, `signal` and the `ems`; caught up by [`list_datasets`](typed-operations.md#list_datasets). |
 
-Since SDK 0.35.0 the lake's factors and series are heard too: `on_factors_recorded` (`operations`, `portfolio`, `reporting`, `servicing`, `signal`; every version, never conflated, caught up by [`list_factors`](typed-operations.md#list_factors)) and `on_series_recorded` (`ems`, `oms`, `portfolio`, `signal`).
+The lake's factors and series are heard too: `on_factors_recorded` (`operations`, `portfolio`, `reporting`, `servicing`, `signal`; every version, never conflated, caught up by [`list_factors`](typed-operations.md#list_factors)) and `on_series_recorded` (`ems`, `oms`, `portfolio`, `signal`).
 
 ```python
 import meridian
@@ -725,15 +725,15 @@ def instance_storage_dir() -> Path | None
 
 In `meridian.edge`. The storage the deployment grants the instance for its raw records, or `None` where it grants none (a test, a plugin holding no edge role). For an instance of one pod, the two are the same.
 
-An instance running as shards or with a standby pod shares one storage among its pods, a folder per shard. Once the plugin has registered as a shard, `storage_dir()` is its own shard's folder, `<storage>/shard-<n>`, the only place it writes, and `instance_storage_dir()` is the whole, every shard's folder, which any pod reads. No shard is known before the plugin registers, so read `storage_dir()` from a class's `on_start` on. Read before then on storage the pods share -- on a pod of an instance launched as shards or with a standby pod, or on storage already copied for them or holding a shard's folder -- it raises `RuntimeError` rather than answer the whole, which is no pod's to write, and so it does where it cannot read the storage to tell. On an instance of one pod it answers the whole, as before. Changed in SDK 0.37.0.
+An instance running as shards or with a standby pod shares one storage among its pods, a folder per shard. Once the plugin has registered as a shard, `storage_dir()` is its own shard's folder, `<storage>/shard-<n>`, the only place it writes, and `instance_storage_dir()` is the whole, every shard's folder, which any pod reads. No shard is known before the plugin registers, so read `storage_dir()` from a class's `on_start` on. Read before then on storage the pods share -- on a pod of an instance launched as shards or with a standby pod, or on storage already copied for them or holding a shard's folder -- it raises `RuntimeError` rather than answer the whole, which is no pod's to write, and so it does where it cannot read the storage to tell. On an instance of one pod it answers the whole, as before.
 
-A key names a record across the instance: `plugin.raw_record(key)` prefixes a key in the shard's folder with `shard-<n>/`, as `RawStore` does, and the archive keeps its objects under the same prefix. A key with no prefix names what the instance kept before it ran as shards, which the copy put under `shard-0/`. Each shard keeps its own index of what moved; `find_record` reads the index of the shard a key names, whichever pod wrote it. A restore or a deletion of another shard's unit is refused, `the unit <unit> is shard <m>'s: its own pod restores it`. Added in SDK 0.37.0.
+A key names a record across the instance: `plugin.raw_record(key)` prefixes a key in the shard's folder with `shard-<n>/`, as `RawStore` does, and the archive keeps its objects under the same prefix. A key with no prefix names what the instance kept before it ran as shards, which the copy put under `shard-0/`. Each shard keeps its own index of what moved; `find_record` reads the index of the shard a key names, whichever pod wrote it. A restore or a deletion of another shard's unit is refused, `the unit <unit> is shard <m>'s: its own pod restores it`.
 
-**Two pods on one shard's folder.** Inside a takeover's lapse, the pod that lost its shard and the one that took it may both write the shard's folder. The SDK counts a live file's lines, and keeps the shard's index of what moved, under file locks, so the storage the pods share must support locks across them, as NFSv4 does. A move waits for another's lock at most 30 seconds, then raises `TimeoutError` and the unit stays for the next pass; `keep_line` waits at most two seconds, then raises `TimeoutError`, nothing written. One `Plugin` per process keeps raw records: connecting a second that declares storage while the first is registered raises `RuntimeError`. Make the moves from the loop the plugin registered on: they are not thread-safe. Added in SDK 0.37.0.
+**Two pods on one shard's folder.** Inside a takeover's lapse, the pod that lost its shard and the one that took it may both write the shard's folder. The SDK counts a live file's lines, and keeps the shard's index of what moved, under file locks, so the storage the pods share must support locks across them, as NFSv4 does. A move waits for another's lock at most 30 seconds, then raises `TimeoutError` and the unit stays for the next pass; `keep_line` waits at most two seconds, then raises `TimeoutError`, nothing written. One `Plugin` per process keeps raw records: connecting a second that declares storage while the first is registered raises `RuntimeError`. Make the moves from the loop the plugin registered on: they are not thread-safe.
 
-**Records kept from several threads.** A `RawStore` keeps records from several threads, such as a market's REST answer kept on a worker thread while a stream message is kept on the loop. A `keep_line`, `keep` or `tend` while another thread is in `keep_line` waits its turn. The wait for the other thread and the wait for another pod's lock share the two seconds; past them it raises `TimeoutError`, and nothing is written or moved. `keep`, `tend` and `get` never close a file another thread is writing. Changed in SDK 0.37.1.
+**Records kept from several threads.** A `RawStore` keeps records from several threads, such as a market's REST answer kept on a worker thread while a stream message is kept on the loop. A `keep_line`, `keep` or `tend` while another thread is in `keep_line` waits its turn. The wait for the other thread and the wait for another pod's lock share the two seconds; past them it raises `TimeoutError`, and nothing is written or moved. `keep`, `tend` and `get` never close a file another thread is writing.
 
-**The copy into `shard-0/`.** Before an instance that kept its own storage first runs as several pods, the deployment copies that storage into the shared one's `shard-0/`, with a pod running the plugin's own image as the plugin's own user, and the instance's pods wait for the copy before the plugin starts. Both run the SDK's command `meridian-storage` (`meridian-storage copy <claim>` and `meridian-storage copied <claim>`), on the base image's `PATH`. The plugin does nothing for either; an image built on another base installs the SDK as a package, so the command is on its `PATH`. Added in SDK 0.37.0.
+**The copy into `shard-0/`.** Before an instance that kept its own storage first runs as several pods, the deployment copies that storage into the shared one's `shard-0/`, with a pod running the plugin's own image as the plugin's own user, and the instance's pods wait for the copy before the plugin starts. Both run the SDK's command `meridian-storage` (`meridian-storage copy <claim>` and `meridian-storage copied <claim>`), on the base image's `PATH`. The plugin does nothing for either; an image built on another base installs the SDK as a package, so the command is on its `PATH`.
 
 ### `edge.archive_dir()` { #archive_dir }
 
@@ -743,7 +743,7 @@ def archive_dir() -> Path | None
 
 In `meridian.edge`. The archive a deployment admin allowed this instance, where it is mounted (`MERIDIAN_ARCHIVE_DIR`), or `None`: in a test, for an instance allowed none, or where the archive is a bucket instead (`MERIDIAN_ARCHIVE_BUCKET`, an `s3://` URL read through `boto3`, which a plugin deployed with one installs). The helpers below reach either through the same interface; a plugin need not read the archive itself. Its storage is `edge.storage_dir()`, as before.
 
-Where the archive is a bucket, [`meridian.run`](#run) asks it for at most one key under the instance's prefix before each registration. Refused on auth (a 401 or 403, or no credential), the plugin does not register, and says the bucket refuses the instance's account, naming it, and asks again once a minute without exiting, so a trust added to the bucket is found without a restart. A network fault, a 5xx or no answer within 30 seconds is logged, and the plugin goes on to register. Added in SDK 0.37.0.
+Where the archive is a bucket, [`meridian.run`](#run) asks it for at most one key under the instance's prefix before each registration. Refused on auth (a 401 or 403, or no credential), the plugin does not register, and says the bucket refuses the instance's account, naming it, and asks again once a minute without exiting, so a trust added to the bucket is found without a restart. A network fault, a 5xx or no answer within 30 seconds is logged, and the plugin goes on to register.
 
 ### A unit
 
@@ -886,18 +886,18 @@ DECLARATION = Declaration(
 | `aggregator` | `str` | Who carries it, where an aggregator does; empty when reached directly. |
 | `cadence` | `int` | Seconds between the source's updates, which say when it is silent; 0 when it updates only when asked. |
 | `history` | `int` | Days of history the source serves; 0 for none stated. |
-| `terms_and_pricing` | `str` | The vendor's terms and pricing in plain words, at most 2,000 characters: the sources behind it, what it charges and on what meters, what it forbids. Shown on Data sources and in the plugin's docs, read by the deployment admin's agent as data; never a licence, which is the deployment admin's (see [Licences and entitlements](../concepts/licences-and-entitlements.md)). Added in SDK 0.36.0, in place of `licence_default`. |
+| `terms_and_pricing` | `str` | The vendor's terms and pricing in plain words, at most 2,000 characters: the sources behind it, what it charges and on what meters, what it forbids. Shown on Data sources and in the plugin's docs, read by the deployment admin's agent as data; never a licence, which is the deployment admin's (see [Licences and entitlements](../concepts/licences-and-entitlements.md)). |
 | `day_time_zone` | `str` | The IANA zone its business dates are in; empty for a dataset that is not daily. |
 | `day_end_minute` | `int` | Minutes after local midnight the day ends, 0 to 1,439. See [Dates and time](../concepts/dates-and-time.md). |
 | `venue_id` | `str` | The venue the dataset is, a venue master ID (`VEN-`); empty for a consolidated dataset. |
-| `calendar_id` | `str` | The settlement calendar its business dates follow, its `CAL-` ID; empty for none. The lake flags a daily value dated on a day the calendar says is closed, and refuses nothing by it. Added in SDK 0.28.0. |
-| `sessions_calendar_id` | `str` | The trading-sessions calendar its live rows follow, a `CAL-` ID beside `calendar_id`: an FX dataset names the FX week. `helpers.sessions.read_sessions(self, dataset)` reads its sessions. Added in SDK 0.36.0. |
+| `calendar_id` | `str` | The settlement calendar its business dates follow, its `CAL-` ID; empty for none. The lake flags a daily value dated on a day the calendar says is closed, and refuses nothing by it. |
+| `sessions_calendar_id` | `str` | The trading-sessions calendar its live rows follow, a `CAL-` ID beside `calendar_id`: an FX dataset names the FX week. `helpers.sessions.read_sessions(self, dataset)` reads its sessions. |
 | `declared_delay_ns`, `price_source_class` | `int`, `str` | How far behind real time the vendor serves it (0 for real time), and the class of source its prices come from (`traded`, `firm_quote`, `composite` or `evaluated`; empty for not stated). See [Data age and liveness](../concepts/data-age-and-liveness.md). |
-| `gap_recovery` | `str` | How a gap in it is recovered: `backfill` (the vendor serves history, so the lake asks again through the want), `stream_only` or `none`; empty reads as `none`. See [Gaps](../concepts/licences-and-entitlements.md#gaps). Added in SDK 0.36.0. |
+| `gap_recovery` | `str` | How a gap in it is recovered: `backfill` (the vendor serves history, so the lake asks again through the want), `stream_only` or `none`; empty reads as `none`. See [Gaps](../concepts/licences-and-entitlements.md#gaps). |
 
 The catalogue declares no licence: `DatasetLicence` and `DataEligibility` left the SDK in 0.36.0, and `meridian plugin migrate` writes a `licence_default` as `terms_and_pricing` (see [0.35.5 to 0.36.0](#0355-to-0360)). A dataset nobody has licensed is kept and read, each use right read restrictively, until a deployment admin licenses it.
 
-**Shards.** `Declaration(most_shards=...)`, 0 to 64, is the most pods of one instance its vendor allows; 0 or 1 says it is not shardable. A deployment admin may launch the instance with up to that many shards, each a pod serving its share of the subjects, which its sidecar hands it with no code of its own (see [Run a plugin as shards or with a standby pod](../how-to/run-a-plugin-as-shards-or-with-a-standby.md)). Added in SDK 0.36.0.
+**Shards.** `Declaration(most_shards=...)`, 0 to 64, is the most pods of one instance its vendor allows; 0 or 1 says it is not shardable. A deployment admin may launch the instance with up to that many shards, each a pod serving its share of the subjects, which its sidecar hands it with no code of its own (see [Run a plugin as shards or with a standby pod](../how-to/run-a-plugin-as-shards-or-with-a-standby.md)).
 
 **Raises** `ValueError` when the declaration is built, naming the dataset: a key out of form, a vendor or aggregator too long, a data type or field no dictionary entry names, one named twice, no mode or a mode twice, a negative cadence or history, a zone that is no IANA zone, a day end out of range, a venue that is no `VEN-` ID, a calendar that is no `CAL-` ID, terms and pricing past 2,000 characters, a `gap_recovery` that is none of its three words, `most_shards` outside 0 to 64, and a catalogue on a version not holding `data`. The upload's JSON carries the catalogue only where one is declared, its modes as words. The sidecar holds a catalogue to the same rules at registration, and refuses the plugin naming the field.
 
@@ -937,7 +937,7 @@ named = await role.list_prices(subjects=held, sources=meridian.SourceChoice(name
 
 and hears what is recorded after with `on_prices_recorded` and `on_bars_recorded`, for the subjects its class's `subjects()` names; see [Events](#events).
 
-**The source priorities.** A role that reads the lake (`reporting`, `portfolio`, `compliance`, `signal`, `ems`, `oms`, `operations`, `servicing`) reads the order a default read takes its sources in, [`list_source_priorities`](typed-operations.md#list_source_priorities): each priority with only the datasets the plugin is entitled to read, and a priority naming none of them not at all, so a page can say which source its values come from next. Setting one stays a deployment admin's. Added in SDK 0.36.0.
+**The source priorities.** A role that reads the lake (`reporting`, `portfolio`, `compliance`, `signal`, `ems`, `oms`, `operations`, `servicing`) reads the order a default read takes its sources in, [`list_source_priorities`](typed-operations.md#list_source_priorities): each priority with only the datasets the plugin is entitled to read, and a priority naming none of them not at all, so a page can say which source its values come from next. Setting one stays a deployment admin's.
 
 ```python
 read = await role.list_source_priorities()
@@ -947,14 +947,14 @@ for priority in read.priorities:
 
 ### Rates { #rates }
 
-Added in SDK 0.32.0; `preview`. `meridian.roles.data.rates`
+`preview`. `meridian.roles.data.rates`
 is the shared rates and curve conversion: each publisher's client stays in
 its own plugin. See [Rates](../concepts/rates.md) and
 [Record rates in a data plugin](../how-to/record-rates.md).
 
 | Name | What |
 |---|---|
-| `Feed(plugin, source_name, *, wants=None, day_zone="UTC")` | A data plugin's rates: `subject(*identifiers, description="", instrument_type="")` resolves a referential record once per process, reporting one not held as a miss once a day and, changed in SDK 0.32.3, asking it again the same day after 5, then 15, then every 60 minutes; `rate(subject, key, kind, value, *, business_date, published_ns=0, convention=None, tenor=None, maturity_date="", preliminary=False, volume=None, transaction_count=None, percentiles=None, series="", raw_key="")` builds one `Rate`, and, changed in SDK 0.32.3, refuses one with no `convention`, an index level taking the convention of the rate it compounds; `curve(subject, key, kind, points, **given)` one row per tenor published, none for one left empty; `record(key, rows, want_id="")` sends them 500 a batch, through `wants` where given |
+| `Feed(plugin, source_name, *, wants=None, day_zone="UTC")` | A data plugin's rates: `subject(*identifiers, description="", instrument_type="")` resolves a referential record once per process, reporting one not held as a miss once a day and asking it again the same day after 5, then 15, then every 60 minutes; `rate(subject, key, kind, value, *, business_date, published_ns=0, convention=None, tenor=None, maturity_date="", preliminary=False, volume=None, transaction_count=None, percentiles=None, series="", raw_key="")` builds one `Rate`, and refuses one with no `convention`, an index level taking the convention of the rate it compounds; `curve(subject, key, kind, points, **given)` one row per tenor published, none for one left empty; `record(key, rows, want_id="")` sends them 500 a batch, through `wants` where given |
 | `read_curve(plugin, subject, business_date, *, kinds=(), tenors=(), sources=None)` | A curve's points for a date, every page of `list_rates`, in tenor order, a point with an exact maturity after the tenors |
 | `tenor(label)`, `tenor_label(tenor)`, `tenor_days(tenor)` | A publisher's label (`1 Mo`, `13 WEEKS`, `10 Yr`, `3M`, `ON`, `TN`, `SN`) as the interface's `Tenor`, refusing a fraction; its one label (`3M`); its length in days, to order a curve |
 | `percent(value)`, `index_level(value, base="")` | A `UnitValue` in per cent, or an index's level with its base period |
@@ -962,13 +962,13 @@ its own plugin. See [Rates](../concepts/rates.md) and
 
 In `meridian.roles.data.testing`: `rates_producers(cases, *, source)`, the
 data suite's rates cases for a plugin built on `rates.Feed`; `RATES_CASES`,
-their names; and, added in SDK 0.32.1, `RATES_NOT_PRESENTED`, every case a
+their names; and `RATES_NOT_PRESENTED`, every case a
 plugin recording only rates never presents, each with why ("it records
-rates, never prices" among them). Changed in SDK 0.32.2: it no longer
+rates, never prices" among them). It no longer
 names `records-a-datasets-liveness`, which a plugin recording each poll as
 its dataset's liveness presents, and one recording none adds itself, with
 why. The testing `Recorder` answers `RecordRates` with its count, as it
-does prices, from SDK 0.32.2. `PAIRS_NOT_PRESENTED` and
+does prices. `PAIRS_NOT_PRESENTED` and
 `EVENT_CONTRACTS_NOT_PRESENTED` do the same for a pairs venue and an
 event-contract venue, which publish no rates.
 
@@ -978,7 +978,7 @@ by publication time with `published_as_of_ns=`, and hears them with
 
 ### Latency and liveness { #latency-and-liveness }
 
-Added in SDK 0.32.0; `preview`. In `meridian.roles`, the
+`preview`. In `meridian.roles`, the
 recorders the `data` and `connectivity` helpers and an `ems` use. See
 [Data age and liveness](../concepts/data-age-and-liveness.md).
 
@@ -990,7 +990,7 @@ recorders the `data` and `connectivity` helpers and an `ems` use. See
 | `confirmed_ns(row, liveness=None)`, `source_ns(row)` | A value's confirmed time, the later of its source time and its dataset's liveness after it; a row's source time |
 | `in_session(sessions, at_ns, *, extended=False)` | Whether a moment falls in a venue's [trading sessions](../concepts/settlement-calendars.md#trading-sessions), a dated day's in place of its weekday's |
 
-Changed in SDK 0.33.0: `Latency.report()` sends the snapshots it takes as
+`Latency.report()` sends the snapshots it takes as
 [`ReportLatency`](typed-operations.md#report_latency), every 10 seconds
 under `run()`, and core's latency monitor judges them (see
 [Data age and liveness](../concepts/data-age-and-liveness.md#latency)). In
@@ -1001,12 +1001,11 @@ A data plugin's `Wants` takes `latency=` and records each row's age at the
 venue_id="")` records a dataset's sign of life
 ([`record_liveness`](typed-operations.md#record_liveness)). A
 `connectivity.Trader` takes `latency=` and `session=`. A pairs venue's feed
-records its stream's heartbeats (`alive()`, `alive_ns`, `liveness_ns`), and,
-added in SDK 0.32.3, so does a listings feed (`listings.Feed`): `heard`
+records its stream's heartbeats (`alive()`, `alive_ns`, `liveness_ns`), and so does a listings feed (`listings.Feed`): `heard`
 notes the stream's last message and `flush` records its live dataset's
 liveness, with no venue, once a pass when a message was heard since the
 last. A data plugin's Connection draws **Sessions** only once a session is
-measured, from SDK 0.32.2, so a polled plugin's page has none.
+measured, so a polled plugin's page has none.
 
 
 ### The data suite { #the-data-suite }
@@ -1052,7 +1051,7 @@ report = run("custody", PRODUCERS, not_presented={
 
 `connectivity`'s `resolves-an-executions-venue` and `reports-a-venue-not-held` carry `Case.about_field`, `meridian.v1.ReportExecutionRequest.venue_id`: a plugin whose venue never states a fill's place of execution names both. The runner refuses, as a failure, a name in `not_presented` that is neither a closed-list case nor one with an `about` or an `about_field`.
 
-More cases carry `about` (added in SDK 0.27.0), each a thing the plugin's source never states or its work never does:
+More cases carry `about`, each a thing the plugin's source never states or its work never does:
 
 | `about` | Cases |
 |---|---|
@@ -1066,20 +1065,20 @@ More cases carry `about` (added in SDK 0.27.0), each a thing the plugin's source
 | `value-date rolls` | connectivity's `reports-a-value-date-roll`, for a venue that settles its trades |
 | `outcomes` | the data suite's `records-an-outcome` and `records-a-partial-payout`; `hears-and-reads-an-outcome` in `reporting`'s, `portfolio`'s, `compliance`'s, `signal`'s and `operations`' suites |
 | `disputed outcomes` | the data suite's `restates-a-disputed-outcome`, for a source that states no dispute |
-| `rates` | Added in SDK 0.32.0. The data suite's seven rates cases (`a-rate-fixing`, `a-same-day-revision`, `a-curve-for-a-date`, `a-tenor-not-published`, `two-conventions-one-tenor`, `an-index-level`, `a-curve-point-from-another-source`) |
-| `streams` | Added in SDK 0.32.0. The data suite's `records-a-datasets-liveness`, for a source that is polled and streams nothing |
-| `rfqs` | Added in SDK 0.32.0. Connectivity's `records-a-dealers-quote-on-an-rfq-placement`, for a venue that takes no RFQ |
-| `option chains` | Added in SDK 0.33.0. The data suite's `records-a-chains-series`, `records-open-interest` and `a-chain-row-is-never-resolved` |
-| `filings` | Added in SDK 0.33.0. The data suite's `a-filing-recorded`, `a-fact-restated`, `a-fact-confirmed` and `resolves-a-filer` |
-| `holdings` | Added in SDK 0.33.0. The data suite's `a-complete-holdings-report`, `a-cusip-used-as-key` and `a-stake-crossed` |
-| `corporate actions` | Added in SDK 0.33.0. The data suite's `a-dividend-declared` |
-| `ratings` | Added in SDK 0.33.0. The data suite's `a-rating-action` |
-| `quotes` | Added in SDK 0.33.0. The data suite's `a-crossed-quote-is-recorded-invalid`, `a-duplicate-is-recorded-suspicious` and `rows-after-a-gap-are-suspicious`, which expect quote rows |
-| `options` | Added in SDK 0.33.0. Custody's `reports-an-assignment`, connectivity's `reports-an-expiry` and servicing's `proposes-an-exercise-by-exception` |
-| `packages` | Added in SDK 0.33.0. Connectivity's `reports-a-package-fill` |
-| `derived series`, `scenarios`, `quality states` | Added in SDK 0.33.0. Signal's `records-a-derived-series`, `saves-a-scenario-set` and `escalates-an-outlier` |
+| `rates` | The data suite's seven rates cases (`a-rate-fixing`, `a-same-day-revision`, `a-curve-for-a-date`, `a-tenor-not-published`, `two-conventions-one-tenor`, `an-index-level`, `a-curve-point-from-another-source`) |
+| `streams` | The data suite's `records-a-datasets-liveness`, for a source that is polled and streams nothing |
+| `rfqs` | Connectivity's `records-a-dealers-quote-on-an-rfq-placement`, for a venue that takes no RFQ |
+| `option chains` | The data suite's `records-a-chains-series`, `records-open-interest` and `a-chain-row-is-never-resolved` |
+| `filings` | The data suite's `a-filing-recorded`, `a-fact-restated`, `a-fact-confirmed` and `resolves-a-filer` |
+| `holdings` | The data suite's `a-complete-holdings-report`, `a-cusip-used-as-key` and `a-stake-crossed` |
+| `corporate actions` | The data suite's `a-dividend-declared` |
+| `ratings` | The data suite's `a-rating-action` |
+| `quotes` | The data suite's `a-crossed-quote-is-recorded-invalid`, `a-duplicate-is-recorded-suspicious` and `rows-after-a-gap-are-suspicious`, which expect quote rows |
+| `options` | Custody's `reports-an-assignment`, connectivity's `reports-an-expiry` and servicing's `proposes-an-exercise-by-exception` |
+| `packages` | Connectivity's `reports-a-package-fill` |
+| `derived series`, `scenarios`, `quality states` | Signal's `records-a-derived-series`, `saves-a-scenario-set` and `escalates-an-outlier` |
 
-Changed in SDK 0.33.0: the data suite's `reports-its-feed-delay`,
+The data suite's `reports-its-feed-delay`,
 connectivity's `reports-a-sessions-round-trip` and the ems's
 `reports-its-pre-trade-checks-data-age` are no longer `about: latency`, and
 are required. The reading roles' v28 cases (a chain, open interest, a
@@ -1088,8 +1087,8 @@ scenario set, declared dividends, a company's filings, reported facts, who
 holds a security and a rating history, each read or heard) are required.
 `meridian.roles.data.testing.feed_delay` maps the data suite's feed-delay
 case for a plugin built on the SDK's kinds.
-| `trades` | Changed in SDK 0.32.0: the data suite's `queries-the-lake-within-bounds`, which a data plugin recording no trades marks "it records no trades" |
-| `closes` | Changed in SDK 0.32.1: the data suite's `an-exact-price` and `a-want-recorded-against`, which a plugin recording only rates marks "it records rates, never prices" |
+| `trades` | The data suite's `queries-the-lake-within-bounds`, which a data plugin recording no trades marks "it records no trades" |
+| `closes` | The data suite's `an-exact-price` and `a-want-recorded-against`, which a plugin recording only rates marks "it records rates, never prices" |
 | `latency` | Removed in SDK 0.33.0. In SDK 0.32 the data suite's `reports-its-feed-delay`, connectivity's `reports-a-sessions-round-trip` and the ems's `reports-its-pre-trade-checks-data-age` carried it, every plugin holding the role naming them not presented; they are required in full |
 
 ```python
@@ -1099,7 +1098,7 @@ report = run("connectivity", PRODUCERS, not_presented={
 })
 ```
 
-**`any_of`.** Added in SDK 0.27.0. An expectation may name its fields `any_of`, in place of `fields` (`Expectation.any_of`), where the interface answers a case in more than one way: a message on the row passes when it matches one of the ways in full. Connectivity's `reports-a-fill-with-its-settlement-date` asks the date read with a security's settlement inputs or a pair's spot inputs, from its trade date or the fill's moment; custody's `currency-not-stated` takes a currency derived by a named rule or supplied by a person (`PROVENANCE_KIND_SUPPLIED`); and the data suite's `records-an-outcome` an outcome at `OUTCOME_STAGE_DETERMINED` or `OUTCOME_STAGE_FINAL`. A plugin sends whichever its market needs, named in full:
+**`any_of`.** An expectation may name its fields `any_of`, in place of `fields` (`Expectation.any_of`), where the interface answers a case in more than one way: a message on the row passes when it matches one of the ways in full. Connectivity's `reports-a-fill-with-its-settlement-date` asks the date read with a security's settlement inputs or a pair's spot inputs, from its trade date or the fill's moment; custody's `currency-not-stated` takes a currency derived by a named rule or supplied by a person (`PROVENANCE_KIND_SUPPLIED`); and the data suite's `records-an-outcome` an outcome at `OUTCOME_STAGE_DETERMINED` or `OUTCOME_STAGE_FINAL`. A plugin sends whichever its market needs, named in full:
 
 ```python
 async def fills_with_its_settlement_date(recorder):
@@ -1123,7 +1122,7 @@ A data plugin also reads [`list_datasets`](typed-operations.md#list_datasets), a
 
 ### Outcomes { #outcomes }
 
-Added in SDK 0.27.0; `preview`. A data plugin
+`preview`. A data plugin
 records an [event contract's outcome](../concepts/the-lake.md#an-event-contracts-outcome)
 from a dataset declaring `data_types=["meridian.v1.Outcome"]`, with
 [`record_outcomes`](typed-operations.md#record_outcomes), 1 to 500 a call,
@@ -1147,7 +1146,7 @@ their class's `subjects()` names, caught up from the watermark after a loss as t
 The data suite's `records-an-outcome`, `restates-a-disputed-outcome` and
 `records-a-partial-payout` hold it.
 
-**A daily value on a closed day.** Added in SDK 0.27.0. A price or bar read back
+**A daily value on a closed day.** A price or bar read back
 carries `ObservationMeta.closed_day`, a `DateCheck`, where the lake found
 it dated on a closed day of its dataset's calendar, and a listed dataset
 its `closed_day_count` and `outside_coverage_count`. The lake sets them;
@@ -1247,8 +1246,7 @@ await role.report_placement(
   [`CommandRefused`](#exceptions) with its code: `REFUSAL_REASON_ORDER_STATE`,
   `_CLAIMED`, `_CHECK_BLOCKS`, `_APPROVAL_REQUIRED`, `_ALLOCATION_UNBALANCED`,
   `_IDENTIFIER_IN_USE`, `_CONNECTIVITY_NOT_ALLOWED`, `_CONNECTIVITY_LINKED`,
-  `_QUANTITY_EXCEEDS_ORDER`, `_EXECUTION_STATE` and `_EXECUTIONS_DIFFER`
-  (the last three added in SDK 0.27.0).
+  `_QUANTITY_EXCEEDS_ORDER`, `_EXECUTION_STATE` and `_EXECUTIONS_DIFFER`.
   A command naming an order or a placement by its ID whose account is
   outside the plugin's write scope or the person's write access is
   `NotGranted`, with no code. An order stating both or neither of
@@ -1283,16 +1281,16 @@ import json
 table = json.loads(files("meridian").joinpath("transitions.json").read_text())
 ```
 
-- **An FX order** names its pair's quote currency (added in SDK 0.27.0),
+- **An FX order** names its pair's quote currency,
   `propose_order(quote_currency_instrument_id=usd)`, the second currency as the pair is
   quoted, by its cash instrument's ID; a quote currency naming the order's
   own instrument, or a limit or stop priced in another currency, is
   `CallFailed`, kind `"invalid"`, naming the field. A fee's `kind` may be
-  `financing` or `commission` (added in SDK 0.27.0).
+  `financing` or `commission`.
 
 ### Venue-originated fills { #venue-originated-fills }
 
-Added in SDK 0.27.0. A connectivity plugin
+A connectivity plugin
 reports a fill the venue originated on no placement with
 `report_execution`, naming its `instrument_id`, `side`, `venue_order_id`
 and, where sent, `venue_client_order_id`; the book holds it unmatched
@@ -1325,7 +1323,7 @@ and [The order lifecycle](../concepts/the-order-lifecycle.md#venue-originated-fi
 
 ### A value-date roll { #a-value-date-roll }
 
-Added in SDK 0.27.0. A connectivity plugin whose
+A connectivity plugin whose
 venue rolls spot FX positions reports each roll, the new value date asked
 of core for the roll's moment, after the financing charges it made:
 
@@ -1647,7 +1645,7 @@ plugin = await meridian.connect(
 |---|---|---|
 | `values` | `dict` of `str` to `str`, `int`, `bool` or `list` | Each declared setting the deployment holds a value for, typed by its declaration, and the `default` of each that has one and no value. A table's is a `list` of rows, each a `dict` of text by column name with `changed_by` and `changed_at`. |
 | `missing_required` | `tuple[str, ...]` | Required settings with no value yet, a refused one among them. |
-| `refused` | `tuple[RefusedSetting, ...]` | The saved values this version cannot read, each delivered unset. Added in SDK 0.31.1. |
+| `refused` | `tuple[RefusedSetting, ...]` | The saved values this version cannot read, each delivered unset. |
 
 **A saved value this version cannot read** is never raised and never mapped to another value. A value no longer among the setting's choices, as one a plugin's new release renamed, or one not of its kind, is delivered unset: a required setting holds nothing, not even its default, and is in `missing_required`, so the plugin's own not-ready path names it; an optional one holds its default. Each is in `refused`, a `meridian.RefusedSetting`: its `name`, its `label`, the `value` as saved (empty for a secret) and its `reason`, `NOT_A_CHOICE` or `NOT_ITS_KIND`. Its `message` is what a page shows: "Environment was saved as 'practice', which this version no longer offers; save it again". A typed settings class says the same in `.refused`, and a person's own values refused are in `request.own_settings_refused`. An `environment` so refused is empty: not `live`, so the plugin still reaches the demo host, and not demo, so the agents' guard counts it live until a person saves it again.
 
@@ -1795,7 +1793,7 @@ class Pages(title: str = "", *, templates: str | os.PathLike | None = None, kit:
 |---|---|
 | `title` | The heading the base template draws, and the end of each page's `<title>`. |
 | `templates` | The directory `render` reads templates from. A directory that does not exist raises `FileNotFoundError`. |
-| `kit` | The kit version the base template links, at `/.meridian/ui/<kit>/`: `pages.KIT`, 0.16.0 in SDK 0.38.1, whose `<om-live cells>` draws [live values](#live-values). The dashboard answers any 0.x with the newest 0.x it carries. |
+| `kit` | The kit version the base template links, at `/.meridian/ui/<kit>/`: `pages.KIT`, 0.16.0 in SDK 0.39.0, whose `<om-live cells>` draws [live values](#live-values). The dashboard answers any 0.x with the newest 0.x it carries. |
 | `max_body` | The largest request body, in bytes, the pages take: `meridian.pages.MAX_BODY`, 1 MiB, unless said. A larger one is answered 413 before any view runs, so a view need not measure what it is sent. A negative number, or anything but an `int`, raises `ValueError`. |
 
 | Member | Meaning |
@@ -1902,7 +1900,7 @@ The token is an HMAC of the person and the session's level, under a secret the p
 
 **A view** is a targeted read kept open: `await plugin.subscribe(row, *, subjects=(), series_keys=(), all_series=False, expiration_from="", expiration_to="", fields=(), linger=30.0)` answers a `LiveView` of what `row` delivers for the selector, kept current by the SDK from deliveries. A page reads it with no bus call, and the plugin keeps no copy of its own. Identical selectors are one subscription, shared; `close()` it when done, and it is dropped `linger` seconds after its last reader. A loss or a broken stream reads its snapshot again.
 
-**A stream held to its far end.** A view's stream, and the delivery stream, that names the lake's rows or carries a view and hears nothing for `receive.QUIET_SECONDS` (60 seconds, doubling to 15 minutes while nothing comes) is opened again and caught up as after a break, so a far end restarted without breaking the stream never leaves a view frozen. Each read it catches up by is given `receive.READ_SECONDS` (60) to answer. A class that seeds may be handed the latest of what it hears again, as often as every quarter hour while a market is closed: keep each `on_<event>` safe to be handed a row twice. Added in SDK 0.36.0.
+**A stream held to its far end.** A view's stream, and the delivery stream, that names the lake's rows or carries a view and hears nothing for `receive.QUIET_SECONDS` (60 seconds, doubling to 15 minutes while nothing comes) is opened again and caught up as after a break, so a far end restarted without breaking the stream never leaves a view frozen. Each read it catches up by is given `receive.READ_SECONDS` (60) to answer. A class that seeds may be handed the latest of what it hears again, as often as every quarter hour while a market is closed: keep each `on_<event>` safe to be handed a row twice.
 
 **Views are keyed by entity.** A book record in a view is held by its entity, `meridian.views.ENTITY_KEYS`: an order by `order_id`, a placement by `placement_id`, an execution by `execution_id`, a position by its account and instrument, and so on. So an order whose venue's ID is set later is held once, its key `order_id=<id>` alone. A record of a kind not listed is keyed by its own first identifier.
 
@@ -2082,7 +2080,7 @@ Each change is the dashboard's own record, shown to that person alone. No other 
 
 ## Each role's common part { #each-roles-common-part }
 
-Every plugin of a role has the same first-use path, pages, sections, labels, verbs and order, and the same Summary figures (see [Using a data plugin](../how-to/using-a-data-plugin.md)). `meridian.roles` holds each role's part, in `data`, `custody`, `operations`, `reporting`, `connectivity` and, from SDK 0.31.0, `pricing`:
+Every plugin of a role has the same first-use path, pages, sections, labels, verbs and order, and the same Summary figures (see [Using a data plugin](../how-to/using-a-data-plugin.md)). `meridian.roles` holds each role's part, in `data`, `custody`, `operations`, `reporting`, `connectivity` and `pricing`:
 
 - **A record per common page**, named `<Page>Read`, holding the common fields, the page's tool's answer (`answers=`), which a plugin extends: `data.ConnectionRead`, `data.DatasetsRead` (with `Served`, `Want`, `Credential`); `custody.ConnectionsRead`, `AccountLinksRead`, `StatementsRead`, `HistoryRead`; `operations.BreaksRead`, `ReconciliationsRead`, `OpeningBalancesRead`; `reporting.DatasetsRead`.
 - **`figures(...)`**, the role's figures in its order, each a plain value or a `meridian.Figure`, for the plugin to follow with its own within the eight: `data.figures(connection=..., entitled_at_vendor=..., stream=..., last_recorded=..., rate_use=...)`, `custody.figures(...)`, `operations.figures(...)`, `reporting.figures(last_valued=..., not_priced=...)`.
@@ -2126,18 +2124,19 @@ What every plugin of a role must do the same way to fulfil its typed operations 
     meridian.run(declaration=DECLARATION, roles=[trader], pages=pages, port=PORT)
     ```
 
-    The `Trader` reads what it sent, the accounts trading is enabled on, the orders it watches and the charges it reported from the plugin's storage on start, once registered: on a shard, its own folder (changed in SDK 0.37.0). A test gives it `sent=`, `enabled=`, `watched=` and `charged=` of its own.
+    The `Trader` reads what it sent, the accounts trading is enabled on, the orders it watches and the charges it reported from the plugin's storage on start, once registered: on a shard, its own folder. A test gives it `sent=`, `enabled=`, `watched=` and `charged=` of its own.
 
-- **Custody's pages** (`meridian.roles.custody.account_pages`, added in SDK 0.31.0): **Account links**, **Statements** and **History**, each the same answer as its tool, declared for a plugin that hands it its `CustodySource`, the vendor's own reads. `meridian plugin check` counts the pages the helper declares as the plugin's own.
-- **A broker's US equity listings** (`meridian.roles.data.listings`, added in SDK 0.31.0): the lake layer for a broker's listings, a plugin subclassing `listings.Feed` and converting only its broker's trade conditions.
-- **The Trader**, from SDK 0.31.0, also reports the charges a venue states apart from its orders (`VenueCharge`) and a fill's settlement date where the venue states it, awaits an async adapter, and dates a fill in its order's own zone. Its adapter says which environment its session reached (`environment`, read with `meridian.reached_environment`), which the Trader publishes on its catalogue.
-- **The pricing role** (`meridian.roles.pricing.Pricer`, added in SDK 0.31.0): each batch the analytics component routes to the plugin answered whole, from exactly the market objects each unit carries, and the batches still waiting read after a restart from the last sequence answered, kept in memory, since `pricing` holds no storage.
-- **Connectivity's pages** (added in SDK 0.32.0), each declared by the SDK with its acts and checks, from the plugin's state as it stands (`TradingState`: its `trader`, its venue adapter `venue`, its account `scope`, and for raw records its `store` and kept `values`) and its words for the venue: `connectivity.trading_pages(pages, state, *, venue, credentials, environment, environment_setting, ...)` declares **Trading** at `/admin/connections` (`TRADING`), with **Enable trading** (`ENABLE_TRADING`) and its check, and a **Sessions** section from `latency=`; `connectivity.raw_records_page(pages, state, *, kinds, why)` declares **Raw records** (`RAW`) for a plugin holding custody or connectivity; and, for a plugin holding `data` as well, `connectivity.connection_pages(pages, state, connection, *, venue, ...)` declares one **Connection** at `/` (`CONNECTION`) for both roles, the data role's record carrying connectivity's as `trading` (`ConnectionRead.trading`), in place of a Trading page of its own. `TradingRead` carries `session_latency`, `reached_environment`, `badge` and `environment_to_save`. `meridian plugin check` counts the pages each declares as the plugin's own.
-- **The merged Connection's tabs** (changed in SDK 0.32.3): `connection_pages` draws one group at a time under a tab row of its sections' own titles, **Key**, **Limits and use**, **Stream**, **Trading**, and **Sessions** once measured, picked by `?tab=`; **Enable trading** answers on Trading, and `read_connection` still answers every section. A page given no tabs draws every section at once. An account's **Enable trading** column shows only where its button does, and Raw records' record wraps within its box.
-- **A placement sent at most once across a takeover** (added in SDK 0.37.0): the `Trader` notes each placement before its send as a file of its own in the shard's folder, `trading/sent/<pid>`, created exclusively, so of the pod that lost the shard and the one that took it, only the one that created the note sends. The other finds the order at the venue by the placement's ID as its client order ID. A placement not found is reported once as outcome unknown, `request unanswered`, and never sent again by itself: the trader resolves it. Once its order is found, it is reported resolved before what the venue says of it. A placement noted as sent is worked as sent under a pause or a stop: its fills are reported, and under a stop its order is cancelled once found. An RFQ's acceptance is noted the same way, and an adapter's order made by an acceptance carries the placement's ID as its client order ID. A charge is reported under its key, `charge:<charge ID>|<placement ID>` (`report_charge`'s `idempotency_key`), so the book records it once however often a pod reports it. An adapter's `VenueCharge.charge_id` is the venue's ID for the charge or, where the venue states none, the fill's ID with the charge's kind, so two charges on one fill never share a key. The `Trader` reads the book to its last page, and stopped, its sidecar lost, forgets what it held and reads the book afresh when registered again; a subclass's `on_stop` calls `super().on_stop()`. An instance run as shards or with a standby pod needs storage granted for this: with none, the `Trader` sends no placement and holds each, and says why in its log and on its Connections page. `trading/sent.json`, as earlier releases wrote it, is read and never written again, so a connectivity instance is never rolled back below 0.37.0.
-- **The Trader's placement types and RFQs** (added in SDK 0.32.0): an adapter may answer `placement_types(code)`, the types its venue takes beside DMA, and where it takes RFQs `request_quotes(code, asked)`, `quotes(code, request_id)` (each a `VenueQuote`) and `accept_quote(code, request_id, quote, asked)`; the `Trader` lists the types on the catalogue (`Trader.placement_types()`), rejects one an account does not take with why, records each dealer's quote on the placement and accepts the pick. `VenueOrder` carries `identifiers` and `currency`; `connectivity.testing.placement(placement_type=...)` makes a test's placement, and `Rig.latency` its recorders. See [Placement types and RFQ quotes](../concepts/placement-types-and-rfq-quotes.md).
-- **An `ems`'s checks** (`meridian.roles.ems`, added in SDK 0.32.0): `ReferenceCheck(action, after_ns, latency, liveness)` judges the reference price's age before a placement (`stale(price, dataset=, asset_class=, sessions=)`), holding the order with its cause (`hold(plugin, order_id, stale)`) under `REFUSE` or marking the placement (`placement(stale)`) under `WARN`; `after_ns(rows)` reads the admin's `stale_reference_after`; `open_quotes(placement)` orders an RFQ placement's open quotes best first. Added in SDK 0.33.0: `permitted(plugin)` reads the stale-reference actions the deployment permits, at the plugin's own role, kept as `warn_permitted`; `refuses` is true for `WARN` too where warn is not permitted. See [Set staleness thresholds and the stale-reference action](../how-to/set-staleness-thresholds.md).
-- **An event-contract venue's events** (added in SDK 0.32.0): `event_contracts.Feed.keep_events(sleep=asyncio.sleep, *, clock=..., once=False)` reports the events of the contracts served, each read once its contract is first served and again every `EVENTS_EVERY_SECONDS` (600), a pass every `EVENTS_FIRST_SECONDS` (15), reported where new or stated otherwise than last reported, in place of a loop of the plugin's own. A range member's bounds go with its group (`member_bounds`). Added in SDK 0.32.3: a `Resolution` carries the venue's optional deadline to challenge a proposed determination, `challenge_ends_at_ns`, 0 unset by default, and `Feed.outcome()` carries it to the `Outcome` recorded.
+- **Custody's pages** (`meridian.roles.custody.account_pages`): **Account links**, **Statements** and **History**, each the same answer as its tool, declared for a plugin that hands it its `CustodySource`, the vendor's own reads. `meridian plugin check` counts the pages the helper declares as the plugin's own.
+- **A broker's US equity listings** (`meridian.roles.data.listings`): the lake layer for a broker's listings, a plugin subclassing `listings.Feed` and converting only its broker's trade conditions.
+- **The Trader** also reports the charges a venue states apart from its orders (`VenueCharge`) and a fill's settlement date where the venue states it, awaits an async adapter, and dates a fill in its order's own zone. Its adapter says which environment its session reached (`environment`, read with `meridian.reached_environment`), which the Trader publishes on its catalogue.
+- **The pricing role** (`meridian.roles.pricing.Pricer`): each batch the analytics component routes to the plugin answered whole, from exactly the market objects each unit carries, and the batches still waiting read after a restart from the last sequence answered, kept in memory, since `pricing` holds no storage.
+- **Connectivity's pages**, each declared by the SDK with its acts and checks, from the plugin's state as it stands (`TradingState`: its `trader`, its venue adapter `venue`, its account `scope`, and for raw records its `store` and kept `values`) and its words for the venue: `connectivity.trading_pages(pages, state, *, venue, credentials, environment, environment_setting, ...)` declares **Trading** at `/admin/connections` (`TRADING`), with **Enable trading** (`ENABLE_TRADING`) and its check, and a **Sessions** section from `latency=`; `connectivity.raw_records_page(pages, state, *, kinds, why)` declares **Raw records** (`RAW`) for a plugin holding custody or connectivity; and, for a plugin holding `data` as well, `connectivity.connection_pages(pages, state, connection, *, venue, ...)` declares one **Connection** at `/` (`CONNECTION`) for both roles, the data role's record carrying connectivity's as `trading` (`ConnectionRead.trading`), in place of a Trading page of its own. `TradingRead` carries `session_latency`, `reached_environment`, `badge` and `environment_to_save`. `meridian plugin check` counts the pages each declares as the plugin's own.
+- **The merged Connection's tabs**: `connection_pages` draws one group at a time under a tab row of its sections' own titles, **Key**, **Limits and use**, **Stream**, **Trading**, and **Sessions** once measured, picked by `?tab=`; **Enable trading** answers on Trading, and `read_connection` still answers every section. A page given no tabs draws every section at once. An account's **Enable trading** column shows only where its button does, and Raw records' record wraps within its box.
+- **A placement sent at most once across a takeover**: the `Trader` notes each placement before its send as a file of its own in the shard's folder, `trading/sent/<pid>`, created exclusively, so of the pod that lost the shard and the one that took it, only the one that created the note sends. The other finds the order at the venue by the placement's ID as its client order ID. A placement not found is reported once as outcome unknown, `request unanswered`, and never sent again by itself: the trader resolves it. Once its order is found, it is reported resolved before what the venue says of it. A placement noted as sent is worked as sent under a pause or a stop: its fills are reported, and under a stop its order is cancelled once found. An RFQ's acceptance is noted the same way, and an adapter's order made by an acceptance carries the placement's ID as its client order ID. A charge is reported under its key, `charge:<charge ID>|<placement ID>` (`report_charge`'s `idempotency_key`), so the book records it once however often a pod reports it. An adapter's `VenueCharge.charge_id` is the venue's ID for the charge or, where the venue states none, the fill's ID with the charge's kind, so two charges on one fill never share a key. The `Trader` reads the book to its last page, and stopped, its sidecar lost, forgets what it held and reads the book afresh when registered again; a subclass's `on_stop` calls `super().on_stop()`. An instance run as shards or with a standby pod needs storage granted for this: with none, the `Trader` sends no placement and holds each, and says why in its log and on its Connections page. `trading/sent.json`, as earlier releases wrote it, is read and never written again, so a connectivity instance is never rolled back below 0.37.0.
+- **The Trader's placement types and RFQs**: an adapter may answer `placement_types(code)`, the types its venue takes beside DMA, and where it takes RFQs `request_quotes(code, asked)`, `quotes(code, request_id)` (each a `VenueQuote`) and `accept_quote(code, request_id, quote, asked)`; the `Trader` lists the types on the catalogue (`Trader.placement_types()`), rejects one an account does not take with why, records each dealer's quote on the placement and accepts the pick. `VenueOrder` carries `identifiers` and `currency`; `connectivity.testing.placement(placement_type=...)` makes a test's placement, and `Rig.latency` its recorders. See [Placement types and RFQ quotes](../concepts/placement-types-and-rfq-quotes.md).
+- **The symbol a placement is sent under**: the `Trader` sends a placement only under the `symbol` its record holds under the venue's source, valid at the send (`connectivity.symbol_of(record, source, at_ns)`). Another source's symbol, or a ticker as it is, is not sent, and the refusal says why. Where the record holds none, its `ticker` under the first of `ticker_venues` (venue master IDs or MICs) it holds one under is looked up, for a record whose asset class is in `ticker_asset_classes` (equity alone by default; for ETFs, `(ops.ASSET_CLASS_EQUITY, ops.ASSET_CLASS_FUND)`): `listed_symbols(ticker, venue)`, sync or async, answers the broker's `ListedSymbol(symbol, venue)` rows, and the one row equal to the ticker on its listing venue is resolved onto the record. A plugin holding only the connectivity role resolves none, and a person records the broker's symbol on the record under the plugin's source. Each send notes the symbol sent, so a working order keeps it after its record's symbol changes. `symbol_of_ticker` is accepted and not called. The listings `Feed` takes `ticker_venues` and `ticker_asset_classes` too, and records no symbol under its own source from another source's. The **Trading** page shows a pause or a stop in force on each account, and `read_trading` answers each account's `trading_instruction`.
+- **An `ems`'s checks** (`meridian.roles.ems`): `ReferenceCheck(action, after_ns, latency, liveness)` judges the reference price's age before a placement (`stale(price, dataset=, asset_class=, sessions=)`), holding the order with its cause (`hold(plugin, order_id, stale)`) under `REFUSE` or marking the placement (`placement(stale)`) under `WARN`; `after_ns(rows)` reads the admin's `stale_reference_after`; `open_quotes(placement)` orders an RFQ placement's open quotes best first. `permitted(plugin)` reads the stale-reference actions the deployment permits, at the plugin's own role, kept as `warn_permitted`; `refuses` is true for `WARN` too where warn is not permitted. See [Set staleness thresholds and the stale-reference action](../how-to/set-staleness-thresholds.md).
+- **An event-contract venue's events**: `event_contracts.Feed.keep_events(sleep=asyncio.sleep, *, clock=..., once=False)` reports the events of the contracts served, each read once its contract is first served and again every `EVENTS_EVERY_SECONDS` (600), a pass every `EVENTS_FIRST_SECONDS` (15), reported where new or stated otherwise than last reported, in place of a loop of the plugin's own. A range member's bounds go with its group (`member_bounds`). A `Resolution` carries the venue's optional deadline to challenge a proposed determination, `challenge_ends_at_ns`, 0 unset by default, and `Feed.outcome()` carries it to the `Outcome` recorded.
 
 - **A data plugin's common parts** (SDK 0.35.0): `data.SentRows(capacity)`, a row sent again only when what it says changed, by a digest of its values; `data.Conflator(every_ns)`, the latest per key once a period, never a trade, a fill or an outcome; `data.Timetable`, a polled source's standing wants read at each dataset's cadence, gated by its sessions and the market's days, within the vendor's allowance as the plugin keeps it; and the two common settings, `data.timeliness(label, choices, default)` (`real_time`, `delayed`, `end_of_day`) and `data.api_key(label, description)`.
 - **A broker's listings** (`data.listings.Feed(..., timeliness=, datasets_by_timeliness=, mic_of=)`): the dataset of the plan's timeliness in force, a participant's stated time kept beside the consolidated one, a venue resolved by its MIC, each row judged at the edge; its pages `listings.connection_read`, `datasets_read` and `figures_read`.
@@ -2146,7 +2145,7 @@ What every plugin of a role must do the same way to fulfil its typed operations 
 
 Where a feed's method had an act's name it is renamed: a pairs feed's `record_trades_of` and `record_quotes_of`, an event-contract feed's `record_outcomes_of` and `record_bars_of`, a listings feed's `seed_symbols`. What faces a vendor, its transport, its pacing, its `Retry-After` and its allowance, stays the plugin's: the data template's `stream.py` and `pacing.py` show one way.
 
-The SDK's `templates/` holds a role template for `connectivity`, `custody`, `data`, `operations`, `pricing` and `reporting`. CLI 0.1.65 writes each, on SDK 0.38.0: `meridian plugin new <name> --role <role>`, then [`meridian plugin migrate`](cli.md#plugin-migrate) to move it to 0.38.1.
+The SDK's `templates/` holds a role template for `connectivity`, `custody`, `data`, `operations`, `pricing` and `reporting`. CLI 0.1.69 writes each, on SDK 0.39.0: `meridian plugin new <name> --role <role>`.
 
 ## Helpers { #helpers }
 
@@ -2154,7 +2153,7 @@ The SDK's `templates/` holds a role template for `connectivity`, `custody`, `dat
 
 | Module | What |
 |---|---|
-| `meridian.helpers.sessions` | `Supervisor`, one session with a source kept open over the plugin's own `Link` (`open`, `subscribe`, `receive`, `close`): reopened after a drop or a silence with `Backoff`'s jittered waits, a refused key waited out longer, at least a failure's `retry_after`, subscribed to exactly what is wanted, its state for Connection (`SessionState`, `label`), and a catch-up after a reopen. `reopen_on_want=True` opens a new session for what is wanted. Every message received is handed to `heard`, a heartbeat as `[]`. `FX_WEEK`, the FX week's sessions (below). `await read_sessions(self, dataset)`, the trading sessions a dataset's live rows follow, read from its `sessions_calendar_id`, or `None` where it names none (added in SDK 0.36.0) |
+| `meridian.helpers.sessions` | `Supervisor`, one session with a source kept open over the plugin's own `Link` (`open`, `subscribe`, `receive`, `close`): reopened after a drop or a silence with `Backoff`'s jittered waits, a refused key waited out longer, at least a failure's `retry_after`, subscribed to exactly what is wanted, its state for Connection (`SessionState`, `label`), and a catch-up after a reopen. `reopen_on_want=True` opens a new session for what is wanted. Every message received is handed to `heard`, a heartbeat as `[]`. `FX_WEEK`, the FX week's sessions (below). `await read_sessions(self, dataset)`, the trading sessions a dataset's live rows follow, read from its `sessions_calendar_id`, or `None` where it names none |
 | `meridian.helpers.calendars` | `DayClock.of(declaration)`, a dataset's business day by its declared zone and end minute (`business_date_of`, `close_of`, `opened_at`); `MarketDays(role, calendar_id)`, the deployment's calendar read through a role object (`is_open`, `previous_open`, `next_open`, `business_date_of`) |
 | `meridian.helpers.chains` | A chain's series, keys and reads: see below |
 | `meridian.helpers.packages` | A package's legs, proposal and fill: see below |
@@ -2240,11 +2239,11 @@ meridian.run(declaration=DECLARATION, roles=[Lake()], on_settings=configure)
 ```
 
 - **`meridian.setting(label, ...)`** takes `Setting`'s fields by keyword, and `at_least` and `at_most` to bound an integer.
-- **`meridian.environment()`**: the setting `environment`, a required choice labelled "Environment", **Live** (`live`) or **Sandbox** (`sandbox`, the default), declared first, for a vendor with more than one environment; a credential differing by it is gated with `applies_when=("environment", "sandbox")`. A plugin is Live only where a person chose Live, or where its own code says `environment(default="live")`; a plugin reading the value treats anything but `live` as the sandbox. `environment(demo="paper")` offers **Paper** (`paper`) in place of Sandbox, for a vendor that calls its demo that, and `demo_label=` names it as the vendor does. Added in SDK 0.31.0. For the agents' demo-only guard, a connection is demo only where both keys say so: `meridian.reached_environment(address, live=..., paper=..., sandbox=...)` names the environment a session reached from the host it called, `meridian.is_demo(setting, reported)` is true only where the setting and the session both say `sandbox` or `paper`, and `meridian.connection_badge(setting, reported)` draws **Demo**, **Live** or **Live (environment not confirmed)**. No report, or a disagreement, counts live.
+- **`meridian.environment()`**: the setting `environment`, a required choice labelled "Environment", **Live** (`live`) or **Sandbox** (`sandbox`, the default), declared first, for a vendor with more than one environment; a credential differing by it is gated with `applies_when=("environment", "sandbox")`. A plugin is Live only where a person chose Live, or where its own code says `environment(default="live")`; a plugin reading the value treats anything but `live` as the sandbox. `environment(demo="paper")` offers **Paper** (`paper`) in place of Sandbox, for a vendor that calls its demo that, and `demo_label=` names it as the vendor does. For the agents' demo-only guard, a connection is demo only where both keys say so: `meridian.reached_environment(address, live=..., paper=..., sandbox=...)` names the environment a session reached from the host it called, `meridian.is_demo(setting, reported)` is true only where the setting and the session both say `sandbox` or `paper`, and `meridian.connection_badge(setting, reported)` draws **Demo**, **Live** or **Live (environment not confirmed)**. No report, or a disagreement, counts live.
 - **`meridian.sample_data()`**: the setting `sample_data`, "Sample data", off, a developer setting, last; the one convention for a plugin answering from made-up data on a development deployment, in place of each plugin's own `synthetic`.
-- **`meridian.account_currency()`**, added in SDK 0.27.0: the setting `account_currency`, a table labelled "Account currency", each row a linked account, or none for every linked account without a row of its own, and its currency, an ISO 4217 code. A plugin whose source states no currency for an account's securities declares it, and `meridian.edge.supplied_currency(rows, external_account_id, field)` answers the account's code with its provenance, supplied by the person who set the row (`PROVENANCE_KIND_SUPPLIED`), or `None` while no row covers it; until then the plugin reports nothing that needs the currency, never a guess.
-- **Latency's and staleness's settings**, added in SDK 0.32.0, each a plugin admin's (see [Data age and liveness](../concepts/data-age-and-liveness.md)): `meridian.session_ceilings()`, the table "Session ceilings", each row a connection, a session and its ceilings in milliseconds or counts, which `meridian.ceilings_from(rows)` turns into `roles.Latency`'s `ceilings`; `meridian.dataset_thresholds()`, the table "Dataset thresholds", each row a dataset, its asset class and **Stale after** in seconds, which the lake reads by that name; and an `ems`'s `meridian.stale_reference_action()`, "Stale reference action", **Refuse** (the default) or **Warn**, and `meridian.stale_reference_after()`, the table "Stale reference after", each row an asset class and **After** in seconds.
-- **The quality settings**, added in SDK 0.33.0: `meridian.dataset_thresholds()` gains the edge's tolerances beside **Stale after**, `crossed_tolerance` (how far a bid may sit above its ask before a quote is invalid, in its price), `out_of_order_tolerance` and `future_skew_max` (in seconds), read by `roles.data.quality.thresholds_from`; and a signal's `meridian.quality_thresholds()`, the table "Quality thresholds", each row a dataset, its `outlier_sigma`, `sigma_floor`, `warm_up`, `invalid_sigma` and `cross_source_tolerance`. Core does not yet act on quality states (see [The lake](../concepts/the-lake.md#not-served-yet)).
+- **`meridian.account_currency()`**: the setting `account_currency`, a table labelled "Account currency", each row a linked account, or none for every linked account without a row of its own, and its currency, an ISO 4217 code. A plugin whose source states no currency for an account's securities declares it, and `meridian.edge.supplied_currency(rows, external_account_id, field)` answers the account's code with its provenance, supplied by the person who set the row (`PROVENANCE_KIND_SUPPLIED`), or `None` while no row covers it; until then the plugin reports nothing that needs the currency, never a guess.
+- **Latency's and staleness's settings**, each a plugin admin's (see [Data age and liveness](../concepts/data-age-and-liveness.md)): `meridian.session_ceilings()`, the table "Session ceilings", each row a connection, a session and its ceilings in milliseconds or counts, which `meridian.ceilings_from(rows)` turns into `roles.Latency`'s `ceilings`; `meridian.dataset_thresholds()`, the table "Dataset thresholds", each row a dataset, its asset class and **Stale after** in seconds, which the lake reads by that name; and an `ems`'s `meridian.stale_reference_action()`, "Stale reference action", **Refuse** (the default) or **Warn**, and `meridian.stale_reference_after()`, the table "Stale reference after", each row an asset class and **After** in seconds.
+- **The quality settings**: `meridian.dataset_thresholds()` gains the edge's tolerances beside **Stale after**, `crossed_tolerance` (how far a bid may sit above its ask before a quote is invalid, in its price), `out_of_order_tolerance` and `future_skew_max` (in seconds), read by `roles.data.quality.thresholds_from`; and a signal's `meridian.quality_thresholds()`, the table "Quality thresholds", each row a dataset, its `outlier_sigma`, `sigma_floor`, `warm_up`, `invalid_sigma` and `cross_source_tolerance`. Core does not yet act on quality states (see [The lake](../concepts/the-lake.md#not-served-yet)).
 - The class is a frozen dataclass of the values, with `declared()`, `label(name)`, `.missing` and `.refused`; `plugin.settings(Settings)` delivers an instance at each change, `plugin.first_settings(Settings)` the first.
 
 Every page's template loader also holds the kit's macros, `meridian/kit.html` (`facts` among them).
@@ -2332,7 +2331,7 @@ Every exception carries the sidecar's own words, so a log line says whether the 
 | `NotLinked` | as `CallFailed`, with `kind="refused"` | A typed operation named an external account nobody has linked to an account, so nothing was recorded for it. A subclass of `CallFailed`, so code that caught `CallFailed` still catches it. Raised only when the refusal carries the code `REFUSAL_REASON_EXTERNAL_ACCOUNT_NOT_LINKED`. Not worth retrying: the next statement after an admin links the account records it. See [Typed operations](typed-operations.md#an-unlinked-external-account). |
 | `CommandRefused` | as `CallFailed`, with `kind="refused"`; `reason: int`, `reason_name: str`, `fields: tuple[str, ...]` | The book of record refused a command with a code of its own, such as `REFUSAL_REASON_OPENING_BALANCE_RECORDED`; `reason` is the code's number and `reason_name` its name. `fields` names each field an incomplete entry left out, by its path in the call (`positions[0].settled_quantity`, `positions[1].lots[0].terms.cost`), for `REFUSAL_REASON_INCOMPLETE`, and is empty for every other refusal. A subclass of `CallFailed`. Not retried: the same command meets the same refusal. See [Typed operations](typed-operations.md#the-books-refusals). Also the sidecar's refusal of a deletion inside the deployment's hold, `REFUSAL_REASON_WITHIN_HOLD`, from [`delete_unit()`](#delete_unit): the unit is kept, and a later pass may try again once the hold has passed; and the order path's codes beside `ABORTED`: `REFUSAL_REASON_ALLOCATION_UNBALANCED`, `_APPROVAL_REQUIRED`, `_CHECK_BLOCKS`, `_CLAIMED`, `_ORDER_STATE`, `_IDENTIFIER_IN_USE`, `_CONNECTIVITY_NOT_ALLOWED` and `_CONNECTIVITY_LINKED`; and an `ems`'s mapping naming an account not granted to it, `REFUSAL_REASON_ACCOUNT_NOT_LINKABLE`, beside `FAILED_PRECONDITION`. See [The order lifecycle](../concepts/the-order-lifecycle.md#refusals). |
 
-**Refused for load, asked again.** An act or a read refused `RESOURCE_EXHAUSTED` with `REFUSAL_REASON_OVERLOADED` (a core component's budget is full) or `REFUSAL_REASON_RATE_LIMITED` (the plugin passed its limits at its sidecar) is asked again by the SDK after at least the refusal's `retry_after_seconds`, up to a fifth more (`client.LOAD_WAIT_JITTER`), within the call's own deadline, or `client.LOAD_WAIT_MOST_SECONDS` (300) in all where it has none. A bare `RESOURCE_EXHAUSTED`, a count cap that waiting does not clear, is raised at once. `client.load_wait` does this. Added in SDK 0.36.0.
+**Refused for load, asked again.** An act or a read refused `RESOURCE_EXHAUSTED` with `REFUSAL_REASON_OVERLOADED` (a core component's budget is full) or `REFUSAL_REASON_RATE_LIMITED` (the plugin passed its limits at its sidecar) is asked again by the SDK after at least the refusal's `retry_after_seconds`, up to a fifth more (`client.LOAD_WAIT_JITTER`), within the call's own deadline, or `client.LOAD_WAIT_MOST_SECONDS` (300) in all where it has none. A bare `RESOURCE_EXHAUSTED`, a count cap that waiting does not clear, is raised at once. `client.load_wait` does this.
 
 The sidecar's status is mapped onto these for typed operations:
 
@@ -2376,8 +2375,10 @@ Move a plugin one release at a time or several at once: [`meridian plugin migrat
 
 | From | To | Contract | Runtime | `plugin new` writes it from | `plugin migrate` rewrites | Then by hand |
 |---|---|---|---|---|---|---|
-| 0.38.0 | 0.38.1 | 31 | chart 0.1.812 | none: CLI 0.1.65 writes 0.38.0 | nothing: only the pins move | in a plugin 0.38.0's step moved, a call to its own method renamed as an arm (`order_changed`), written back |
-| 0.37.2 | 0.38.0 | 31 | chart 0.1.812 | CLI 0.1.65 | the renamed events, rows, handlers, reads and fields; the removed fields dropped | see [0.37.2 to 0.38.0](#0372-to-0380) |
+| 0.38.2 | 0.39.0 | 31 | chart 0.1.812 or later | CLI 0.1.68 and 0.1.69 | nothing: only the pins move | `ticker_venues` set without `ticker_asset_classes`, a `symbol_of_ticker`, and a `symbol_of` called without the time; see [0.38.2 to 0.39.0](#0382-to-0390) |
+| 0.38.1 | 0.38.2 | 31 | chart 0.1.812 or later | none: CLI 0.1.66 and 0.1.67 write 0.38.1 | nothing: only the pins move | to place or price a record named by its ticker alone, pass `ticker_venues` |
+| 0.38.0 | 0.38.1 | 31 | chart 0.1.812 or later | CLI 0.1.66 and 0.1.67 | nothing: only the pins move | in a plugin 0.38.0's step moved, a call to its own method renamed as an arm (`order_changed`), written back |
+| 0.37.2 | 0.38.0 | 31 | chart 0.1.812 or later | CLI 0.1.65 | the renamed events, rows, handlers, reads and fields; the removed fields dropped | see [0.37.2 to 0.38.0](#0372-to-0380) |
 | 0.37.1 | 0.37.2 | 30 | chart 0.1.632 | CLI 0.1.63 and 0.1.64 | nothing: only the pins move | nothing; by behaviour, each file the SDK keeps for a plugin is written whole |
 | 0.37.0 | 0.37.1 | 30 | chart 0.1.632 | CLI 0.1.62 | nothing: only the pins move | nothing; by behaviour, a raw record kept from two threads at once waits its turn |
 | 0.36.3 | 0.37.0 | 30 | chart 0.1.632 | none: CLI 0.1.61 writes 0.35.0 | the connectivity template's trading files, read by the `Trader` on start | `edge.storage_dir()` read before the plugin registers, moved to a class's `on_start`; a `Sent`'s file read whole; see [0.36.3 to 0.37.0](#0363-to-0370) |
@@ -2416,13 +2417,39 @@ Move a plugin one release at a time or several at once: [`meridian plugin migrat
 
 Before 0.19.0, `plugin new` pinned 0.18.0 from CLI 0.1.33, 0.17.0 from CLI 0.1.29 to 0.1.32, 0.16.0 from CLI 0.1.28, 0.15.0 from CLI 0.1.27, 0.14.0 from CLI 0.1.26, 0.12.0 from CLI 0.1.24 and 0.1.25, 0.11.0 from CLI 0.1.23, 0.10.1 from CLI 0.1.22, 0.10.0 from CLI 0.1.21, 0.9.0 from CLI 0.1.20, 0.7.1 from CLI 0.1.18 and 0.1.19, and 0.6.1 from CLI 0.1.16 and 0.1.17.
 
+### 0.38.2 to 0.39.0 { #0382-to-0390 }
+
+The `to_0_39_0` step. Breaking, with no interface change: a plugin on 0.39.0
+runs on the same charts as one on 0.38. `meridian plugin migrate` moves the
+pins and rewrites no code. It names each place to change by hand:
+
+- `ticker-asset-classes`: `ticker_venues` set without `ticker_asset_classes`.
+  The `Trader` and the listings `Feed` now read a ticker only for a record
+  whose asset class is in `ticker_asset_classes`, equity alone by default. A
+  plugin that places or prices ETFs or other funds by ticker sets
+  `ticker_asset_classes = (ops.ASSET_CLASS_EQUITY, ops.ASSET_CLASS_FUND)` on
+  its `Trader` and its `Feed`; what it sets replaces the default.
+- `symbol-of-ticker`: the `Trader`'s `symbol_of_ticker`, now accepted and
+  not called, the log saying so once. Give the `Trader`
+  `listed_symbols(ticker, venue)`, answering the broker's
+  `ListedSymbol(symbol, venue)` rows for the ticker, or have a person record
+  the broker's symbol on the record under the plugin's source. Then drop
+  `symbol_of_ticker`.
+- `symbol-of-send-time`: `connectivity.symbol_of(record, source)` without
+  the time. Pass the send's time in nanoseconds,
+  `symbol_of(record, source, at_ns)`.
+
+A test that reads a send's refusal reads "the instrument's record holds no
+symbol under <source>". See
+[The symbol a placement is sent under](#each-roles-common-logic).
+
 ### 0.37.2 to 0.38.0 { #0372-to-0380 }
 
 The `to_0_38_0` step. Breaking, with a new interface version: a deployment on
-chart 0.1.812 refuses a plugin built on an earlier release at registration,
+chart 0.1.812 or later refuses a plugin built on an earlier release at registration,
 so migrate, rebuild and release each plugin before you upgrade the
 deployment (see [Upgrade a deployment](../how-to/upgrade-a-deployment.md)).
-Migrate to 0.38.1, the default: 0.38.0's own step also renamed the calls to
+Migrate to 0.38.1 or later: 0.38.0's own step also renamed the calls to
 a plugin's own method named like a `Delivery` arm. `meridian plugin migrate`
 moves the pins and rewrites:
 

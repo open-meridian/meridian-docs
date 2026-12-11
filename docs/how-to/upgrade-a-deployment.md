@@ -37,55 +37,40 @@ backups set up. See [Back up and restore a deployment](back-up-and-restore.md). 
 changes on the way, release by release, is in the
 [release notes](../api/release-notes.md).
 
-!!! note "Upgrading to chart 0.1.812"
+!!! note "Upgrading to chart 0.1.899"
     Chart releases are numbered by the CI run that tested them, so the
-    numbers jump; these pages describe 0.1.812. Upgrading to it keeps the
-    counts a deployment runs: `resilience.profile` stays as it was, and TLS
-    inside the cluster and the WAL archive stay off until you turn them on
-    (below, and
-    [Back up and restore](back-up-and-restore.md#keep-a-wal-archive)). Each
-    store's writer reads its own records again once a week, at low priority
-    (`<store>.scrub.intervalDays`, 7; 0 for never), and `meridian status`
-    shows when it last did and anything it found. A database the deployment
-    brought keeps what it was made with: `meridian status` says whether its
-    page checksums are on, and
-    [`--enable-checksums`](#to-turn-on-page-checksums) turns them on. With
-    Helm 4, the upgrade passes `--force-conflicts` where Helm last applied
-    the release server-side (see [Plain Helm](#plain-helm)).
+    numbers jump; these pages describe 0.1.899. It runs interface version
+    v31, as 0.1.812 did: a plugin on SDK 0.38.0 or later keeps running. From
+    a chart before 0.1.812, upgrade your plugins first (see the
+    [release notes](../api/release-notes.md#upgrading-the-chart)). After the
+    upgrade, launch each at its new version (see
+    [after an upgrade](#after-an-upgrade-relaunch-plugins)).
 
-    **Each component connects as its own database login**
-    (`meridian_lake`, `meridian_bor`, `meridian_instrument`,
-    `meridian_street`, `meridian_conductor` and `meridian_dashboard`), each
-    query held to 5 seconds, so one component's slow query is refused on
-    its own and never holds the database for the rest. The upgrade makes
-    them in a database the deployment brought. For a database you run, its
-    administrator makes them (see
-    [Install a deployment](../getting-started/installation.md)); until
-    then the upgrade's check warns, naming each login missing with the
-    statement that makes it, and each such component connects as the
-    serving role, as before.
+    **Each pod that holds a volume runs as a user that isn't root:** the
+    conductor, the backup, the broker and the registry as 10001, the
+    database as 70, and the chart sets the group on each volume. A plugin's
+    image names a numeric user that isn't root; one that doesn't waits in
+    `CreateContainerConfigError`, and its status says it is held to
+    `runAsNonRoot`. Where your storage takes no group, keep the old user:
+    `runAsUser: 0` on the component, or `runAsNonRoot: false` and
+    `runAsUser: 0` in `podSecurityContext`.
 
-    **Load is refused, never crashed on.** Each component works within a
-    budget of its memory limit (`memory.budgetPercent`, 80) and, with it
-    full, refuses a request for load with a time to ask again; past
-    `memory.shedPercent` (90) it cancels its largest request. Each plugin
-    has its share at its sidecar (`sidecar.limits.inFlight`,
-    `requestsPerSecond` and `answerMiB`: 16, 400 and 32 MiB), past which
-    only that plugin is refused; a launch can give one its own (see
-    [Its limits, shards and standby pod](../concepts/plugins.md#its-limits-shards-and-standby-pod)).
+    **The broker is NATS 2.14.10.** In the HA profile a rollback to an
+    earlier chart is not supported, and nothing refuses it: its rollout
+    stops at the broker, with one server on the earlier chart and not ready
+    and two still serving, and `meridian rollback-deployment` says so.
+    Upgrading again finishes it.
 
-    It also brings the [Resilience page and `meridian status --profile`](../concepts/service-levels.md#read-your-profile),
-    a [restore that chooses its timeline and `--to-archive-end`](back-up-and-restore.md#restore-to-a-point-in-time),
-    and [gaps and switches to a backup source](../concepts/licences-and-entitlements.md#gaps)
-    on Data sources.
+    **A page that is visible keeps a person's session alive,** a warning
+    comes before the session ends, and **Stay signed in** extends it (see
+    [Sessions](../concepts/access.md#sessions)). Plugin pages do this
+    through the UI kit the deployment serves, 0.18.1.
 
-    **Upgrade your plugins first.** Chart 0.1.812 runs interface version
-    v31, and refuses a plugin built on an earlier one at registration: one
-    on SDK 0.37.2 or before. Move each of your plugins with
-    `meridian plugin migrate`, then rebuild and release it (see
-    [0.37.2 to 0.38.0](../api/python-sdk.md#0372-to-0380)), before you
-    upgrade the deployment. After the upgrade, launch each at its new
-    version (see [after an upgrade](#after-an-upgrade-relaunch-plugins)).
+    **Telemetry is off until you set it:** `observability.otlp.endpoint`
+    has every component and job push its metrics and logs by OTLP over
+    HTTP, and `observability.prometheus.port` opens a port of its own on
+    each long-running component, serving `GET /metrics`. No Service or
+    Ingress carries that port.
 
 ## To upgrade with the command line
 
@@ -456,7 +441,9 @@ must go back too, restore the backup you took before the upgrade (see
 [Restore a backup](back-up-and-restore.md#restore-a-backup)).
 
 Answer `y`. It rolls back, then waits, up to `--timeout`, for that revision's migration if it runs
-one and for every component on its template, as an upgrade does. `--yes` answers for a script. See
+one and for every component on its template, as an upgrade does. `--yes` answers for a script. In
+the HA profile, a rollback from chart 0.1.899 to an earlier chart stops at the broker, and says so:
+upgrade again to finish. See
 [`meridian rollback-deployment`](../api/cli.md#meridian-rollback-deployment).
 
 ## To upgrade from your own pipeline
@@ -487,7 +474,7 @@ tidying, and optional.
 
 ```bash
 helm upgrade meridian oci://ghcr.io/open-meridian/charts/meridian-runtime \
-  --version 0.1.812 --namespace meridian --reset-then-reuse-values
+  --version 0.1.899 --namespace meridian --reset-then-reuse-values
 
 kubectl wait -n meridian --for=condition=complete --timeout=10m \
   job/meridian-meridian-runtime-migrate-8
