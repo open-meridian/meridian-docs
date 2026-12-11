@@ -133,9 +133,10 @@ market-direction convention, and the kit applies them.
 The session needs no code either. While a page linking the kit is visible,
 the kit tells the plugin's host, which counts it as the person's use (see
 [Sessions](../concepts/access.md#sessions)). Once the session has ended, the
-host answers a script's request with `401` and `Meridian-Session-Ended: true`,
-and the kit takes the page to sign-in. A page's own reads can check an answer
-with `Meridian.session.check(response)`.
+host answers a script's request with `401` and `Meridian-Session-Ended: true`:
+the kit takes a page shown on its own to sign-in, and a page in a frame keeps
+what it shows and stops reading. A page's own reads can check an answer with
+`Meridian.session.check(response)`.
 
 ## The kit's version
 

@@ -99,12 +99,13 @@ database, so a restart of the dashboard, or another of its replicas, keeps it.
   directory again: an account the deployment holds is looked for, LDAP is
   read again, and an OpenID Connect provider is asked, in a small window,
   whether the same person is still signed in there, without asking them
-  anything. Any other answer leaves the session as it was, and the warning
-  offers only **Sign in again**, as it does at 7 days.
+  anything. A person no longer found is signed out; any other answer leaves
+  the session as it was, and the warning offers only **Sign in again**, as
+  it does at 7 days.
 - **Signing in ends the session it replaces.** The sign-in page offers to
-  sign in again as the person who last signed in in that browser, from a
-  cookie kept 7 days that decides nothing, and **Sign in as someone else**
-  ends the session first.
+  sign in again under the name last used in that browser, kept 7 days in a
+  cookie that decides nothing, and **Sign in as someone else** ends the
+  session first.
 - **Every end is recorded** with its reason, kept 90 days, holding no token,
   name or groups.
 
