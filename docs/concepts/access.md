@@ -94,20 +94,23 @@ database, so a restart of the dashboard, or another of its replicas, keeps it.
   through the UI kit, tell the dashboard while they are visible. A page's
   own reads don't count; a change and a page opened do.
 - **A warning comes first:** 2 minutes before the idle end and 10 minutes
-  before the 12 hours, once in each tab. **Stay signed in** starts the 12
-  hours again, up to 7 days after the person signed in. It asks the
-  directory again: an account the deployment holds is looked for, LDAP is
-  read again, and an OpenID Connect provider is asked, in a small window,
-  whether the same person is still signed in there, without asking them
-  anything. A person no longer found is signed out; any other answer leaves
-  the session as it was, and the warning offers only **Sign in again**, as
-  it does at 7 days.
+  before the 12 hours, once in each tab. Before the idle end, **Stay signed
+  in** counts as use. Before the 12 hours it starts them again, up to 7 days
+  after the person signed in, and asks the directory first: an account the
+  deployment holds is looked for, LDAP is read again, and an OpenID Connect
+  provider is asked, in a small window, whether the same person is still
+  signed in there, without asking them anything. A person no longer found
+  is signed out. A directory that can't be reached leaves the session as it
+  was, and **Stay signed in** can be pressed again. A provider that doesn't
+  confirm the person leaves it as it was too, and the warning then offers
+  only **Sign in again**, as it does at 7 days.
 - **Signing in ends the session it replaces.** The sign-in page offers to
   sign in again under the name last used in that browser, kept 7 days in a
   cookie that decides nothing, and **Sign in as someone else** ends the
   session first.
-- **Every end is recorded** with its reason, kept 90 days, holding no token,
-  name or groups.
+- **Every end is recorded** with its reason and the person's login, and so is
+  each **Stay signed in** asked. A record is kept 90 days and holds no token,
+  display name or groups.
 
 Directory groups are read at sign-in, and again by **Stay signed in**, and
 never copied or synchronised into the deployment. So a person removed from a
